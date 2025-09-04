@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} ?: 'Dashboard - Sistema de Inventario'">Dashboard</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: none;
+            transition: transform 0.3s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stats-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stats-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .stats-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            font-weight: 600;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .recent-activity-item {
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .recent-activity-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .low-stock-item {
+            padding: 0.5rem;
+            border-left: 4px solid #dc3545;
+            background-color: #fff5f5;
+            border-radius: 0 5px 5px 0;
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-custom {
+            border-radius: 10px;
+            border: none;
+        }
+
+        .btn-dashboard {
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-dashboard:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+<!-- Navigation -->
+<div th:replace="fragments/header :: header"></div>
+
+<div class="container-fluid mt-4">
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="mb-2">
+                    <i class="fas fa-chart-line me-2"></i>
+                    Dashboard de Control
+                </h2>
+                <p class="mb-0 opacity-75">
+                    Bienvenido al sistema de gestión de inventarios.
+                    Aquí puedes monitorear el estado general de tu negocio.
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <div class="d-flex justify-content-md-end gap-2 mt-3 mt-md-0">
+                    <a href="/facturas/insertar" class="btn btn-light btn-dashboard">
+                        <i class="fas fa-plus me-1"></i>Nueva Factura
+                    </a>
+                    <a href="/productos/insertar" class="btn btn-outline-light btn-dashboard">
+                        <i class="fas fa-box me-1"></i>Nuevo Producto
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="ms-3 flex-grow-1">
+                        <h3 class="stats-number text-success" th:text="${totalClientes} ?: '0'">0</h3>
+                        <p class="stats-label">Total Clientes</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #007bff, #0056b3);">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="ms-3 flex-grow-1">
+                        <h3 class="stats-number text-primary" th:text="${totalProductos} ?: '0'">0</h3>
+                        <p class="stats-label">Total Productos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #ffc107, #fd7e14);">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <div class="ms-3 flex-grow-1">
+                        <h3 class="stats-number text-warning" th:text="${facturasHoy} ?: '0'">0</h3>
+                        <p class="stats-label">Facturas Hoy</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="ms-3 flex-grow-1">
+                        <h3 class="stats-number text-success">
+                            $
+                            <span th:if="${ventasHoy != null}"
+                                  th:text="${#numbers.formatDecimal(ventasHoy, 0, 'COMMA', 2, 'POINT')}">0.00</span>
+                            <span th:if="${ventasHoy == null}"
+                                  th:text="${#numbers.formatDecimal(0, 0, 'COMMA', 2, 'POINT')}">0.00</span>
+                        </h3>
+                        <p class="stats-label">Ventas Hoy</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Stats Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #6f42c1, #5a2d91);">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="ms-3 flex-grow-1">
+                        <h3 class="stats-number" style="color: #6f42c1;" th:text="${totalProveedores} ?: '0'">0</h3>
+                        <p class="stats-label">Total Proveedores</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #17a2b8, #138496);">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="ms-3 flex-grow-1">
+                        <h3 class="stats-number text-info" th:text="${productosActivos} ?: '0'">0</h3>
+                        <p class="stats-label">Productos Activos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #dc3545, #c82333);">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="ms-3 flex-grow-1">
+                        <h3 class="stats-number text-danger" th:text="${productosPocStock?.size()} ?: '0'">0</h3>
+                        <p class="stats-label">Stock Bajo</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                        <i class="fas fa-warehouse"></i>
+                    </div>
+                    <div class="ms-3 flex-grow-1">
+                        <h3 class="stats-number text-success">
+                            $
+                            <span th:if="${valorInventario != null}"
+                                  th:text="${#numbers.formatDecimal(valorInventario, 0, 'COMMA', 0, 'POINT')}">0</span>
+                            <span th:if="${valorInventario == null}"
+                                  th:text="${#numbers.formatDecimal(0, 0, 'COMMA', 0, 'POINT')}">0</span>
+                        </h3>
+                        <p class="stats-label">Valor Inventario</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Row -->
+    <div class="row g-4">
+        <!-- Recent Invoices -->
+        <div class="col-xl-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>
+                        Facturas Recientes
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div th:if="${facturasRecientes == null or facturasRecientes.isEmpty()}"
+                         class="text-center py-3">
+                        <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
+                        <p class="text-muted">No hay facturas recientes</p>
+                    </div>
+
+                    <div th:if="${facturasRecientes != null and not facturasRecientes.isEmpty()}">
+                        <div th:each="factura : ${facturasRecientes}" class="recent-activity-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong th:text="'Factura #' + ${factura.id}">Factura #1</strong>
+                                    <small class="text-muted d-block"
+                                           th:text="${factura.cliente?.nombre} ?: 'Sin cliente'">Cliente</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold text-success">
+                                        $
+                                        <span th:if="${factura.total != null}"
+                                              th:text="${#numbers.formatDecimal(factura.total, 0, 'COMMA', 2, 'POINT')}">0.00</span>
+                                        <span th:if="${factura.total == null}"
+                                              th:text="${#numbers.formatDecimal(0, 0, 'COMMA', 2, 'POINT')}">0.00</span>
+                                    </div>
+                                    <small class="text-muted"
+                                           th:if="${factura.fecha}"
+                                           th:text="${#temporals.format(factura.fecha, 'dd/MM/yyyy')}">Fecha</small>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-3" th:if="${facturasRecientes != null and not facturasRecientes.isEmpty()}">
+                        <a href="/facturas/listar" class="btn btn-outline-primary btn-sm">
+                            Ver todas las facturas
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock Products -->
+        <div class="col-xl-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Productos con Stock Bajo
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div th:if="${productosPocStock == null or productosPocStock.isEmpty()}"
+                         class="text-center py-3">
+                        <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                        <p class="text-muted">Todos los productos tienen stock suficiente</p>
+                    </div>
+
+                    <div th:if="${productosPocStock != null and not productosPocStock.isEmpty()}">
+                        <div th:each="producto : ${productosPocStock}" class="low-stock-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong th:text="${producto.nombre}">Producto</strong>
+                                    <small class="text-muted d-block">
+                                        Proveedor: <span th:text="${producto.proveedor?.nombre} ?: 'Sin proveedor'">N/A</span>
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-danger" th:text="${producto.cantidad} + ' unidades'">0 unidades</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-3" th:if="${productosPocStock != null and not productosPocStock.isEmpty()}">
+                        <a href="/productos/listar" class="btn btn-outline-danger btn-sm">
+                            Ver todos los productos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="fragments/footer :: footer"></div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<!-- Footer Scripts -->
+<script th:replace="fragments/footer :: footerScripts"></script>
+
+<script>
+    // Auto-refresh dashboard stats every 5 minutes
+    setInterval(function() {
+        fetch('/api/dashboard-stats')
+            .then(response => response.json())
+            .then(data => {
+                if (!data.error) {
+                    // Update stats cards with new data
+                    console.log('Dashboard stats updated');
+                }
+            })
+            .catch(error => console.log('Error updating dashboard stats'));
+    }, 300000); // 5 minutes
+
+    // Initialize tooltips
+    document.addEventListener('DOMContentLoaded', function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script>
+</body>
+</html>

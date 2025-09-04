@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} ?: 'Lista de Facturas'">Lista de Facturas</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+        }
+        .btn-action {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            margin: 0 0.125rem;
+            font-size: 0.875rem;
+        }
+        .factura-info {
+            display: flex;
+            align-items: center;
+        }
+        .factura-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-right: 1rem;
+        }
+        .factura-details {
+            flex-grow: 1;
+        }
+        .factura-id {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0;
+        }
+        .factura-fecha {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-bottom: 0;
+        }
+        .total-amount {
+            font-weight: 600;
+            color: #28a745;
+        }
+        .search-card {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            margin-bottom: 1rem;
+        }
+        .quick-filters {
+            margin-bottom: 1rem;
+        }
+        .quick-filters .btn {
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-success">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/static">
+            <i class="fas fa-store me-2"></i>Volver a Inicio
+        </a>
+    </div>
+</nav>
+
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">
+                    <i class="fas fa-receipt me-2"></i>
+                    <span th:text="${titulo} ?: 'Lista de Facturas'">Lista de Facturas</span>
+                </h2>
+                <a href="/facturas/insertar" class="btn btn-success">
+                    <i class="fas fa-plus me-2"></i>Nueva Factura
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div th:if="${mensaje}"
+         th:class="'alert alert-dismissible fade show ' + (${tipoMensaje == 'error'} ? 'alert-danger' : (${tipoMensaje == 'warning'} ? 'alert-warning' : 'alert-success'))"
+         role="alert">
+        <span th:text="${mensaje}">Mensaje</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Quick Filters -->
+    <div class="quick-filters">
+        <div class="card search-card">
+            <div class="card-body py-3">
+                <h6 class="card-title mb-2">
+                    <i class="fas fa-filter me-2"></i>Filtros Rápidos
+                </h6>
+                <div class="d-flex flex-wrap">
+                    <a href="/facturas/listar" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-list me-1"></i>Todas las Facturas
+                    </a>
+                    <a href="/facturas/hoy" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-calendar-day me-1"></i>Hoy
+                    </a>
+                    <a href="/facturas/mes-actual" class="btn btn-outline-warning btn-sm">
+                        <i class="fas fa-calendar-alt me-1"></i>Este Mes
+                    </a>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <div class="card search-card">
+        <div class="card-body">
+            <form action="/facturas/buscar" method="get" class="row g-3">
+                <!-- Search Form
+                <div class="col-md-3">
+                    <label for="clienteId" class="form-label">Cliente</label>
+                    <select class="form-select" id="clienteId" name="clienteId">
+                        <option value="">Todos los clientes</option>
+                        <option th:each="cliente : ${clientes}"
+                                th:value="${cliente.id}"
+                                th:text="${cliente.nombre}"
+                                th:selected="${clienteId == cliente.id}">Cliente</option>
+                    </select>
+                </div>
+                -->
+                <div class="col-md-2">
+                    <label for="fechaInicio" class="form-label">Fecha Inicio</label>
+                    <input type="date" class="form-control" id="fechaInicio" name="fechaInicio"
+                           th:value="${fechaInicio}">
+                </div>
+                <div class="col-md-2">
+                    <label for="fechaFin" class="form-label">Fecha Fin</label>
+                    <input type="date" class="form-control" id="fechaFin" name="fechaFin"
+                           th:value="${fechaFin}">
+                </div>
+                <div class="col-md-2">
+                    <label for="montoMin" class="form-label">Monto Mín.</label>
+                    <input type="number" class="form-control" id="montoMin" name="montoMin"
+                           step="0.01" min="0" th:value="${montoMin}">
+                </div>
+                <div class="col-md-2">
+                    <label for="montoMax" class="form-label">Monto Máx.</label>
+                    <input type="number" class="form-control" id="montoMax" name="montoMax"
+                           step="0.01" min="0" th:value="${montoMax}">
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary d-block w-100">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Facturas Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-table me-2"></i>Facturas Registradas
+                        <span class="badge bg-light text-dark ms-2" th:text="${facturas?.size()} ?: 0">0</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div th:if="${facturas == null or facturas.isEmpty()}" class="text-center py-5">
+                        <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No hay facturas registradas</h5>
+                        <a href="/facturas/insertar" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i>Crear Primera Factura
+                        </a>
+                    </div>
+
+                    <div th:if="${facturas != null and not facturas.isEmpty()}">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="facturasTable">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Factura</th>
+                                    <th>Cliente</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="factura : ${facturas}">
+                                    <td>
+                                        <div class="factura-info">
+                                            <div class="factura-avatar" th:text="'#' + ${factura.id}">F1</div>
+                                            <div class="factura-details">
+                                                <p class="factura-id" th:text="'Factura #' + ${factura.id}">Factura #001</p>
+                                                <p class="factura-fecha" th:text="'Fecha: ' + ${#temporals.format(factura.fecha, 'dd/MM/yyyy')}">Fecha: 06/03/2024</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span th:text="${factura.cliente?.nombre ?: 'Cliente no disponible'}">Cliente</span>
+                                    </td>
+                                    <td>
+                                        <span class="total-amount" th:text="'$' + ${#numbers.formatDecimal(factura.total, 1, 2)}">$0.00</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">Finalizada</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <!-- Ver
+                                            <a th:href="@{'/facturas/ver/' + ${factura.id}}"
+                                               class="btn btn-sm btn-outline-primary btn-action"
+                                               title="Ver detalles">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            -->
+                                            <!-- Imprimir -->
+                                            <a th:href="@{'/facturas/imprimir/' + ${factura.id}}"
+                                               class="btn btn-sm btn-outline-info btn-action"
+                                               title="Imprimir factura"
+                                               target="_blank">
+                                                <i class="fas fa-print"></i>
+                                            </a>
+                                            <!-- Agregar Productos -->
+                                            <a th:href="@{'/facturas/agregar-productos/' + ${factura.id}}"
+                                               class="btn btn-sm btn-outline-warning btn-action"
+                                               title="Agregar productos">
+                                                <i class="fas fa-plus"></i>
+                                            </a>
+                                            <!-- Eliminar -->
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger btn-action delete-btn"
+                                                    title="Eliminar factura"
+                                                    th:data-factura-id="${factura.id}"
+                                                    th:data-factura-numero="${factura.id}"
+                                                    onclick="showDeleteModal(this)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                    Confirmar Eliminación
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <i class="fas fa-receipt fa-3x text-danger mb-3"></i>
+                    <h5>¿Está seguro que desea eliminar esta factura?</h5>
+                    <p class="text-muted mb-3">
+                        Factura: <strong id="facturaNumeroModal">#001</strong>
+                    </p>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>¡Atención!</strong> Esta acción restaurará el stock de los productos y no se puede deshacer.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </button>
+                <a id="confirmDeleteBtn" href="#" class="btn btn-danger">
+                    <i class="fas fa-trash me-2"></i>Eliminar Factura
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // GLOBAL FUNCTION - This will definitely work
+    function showDeleteModal(button) {
+        console.log('showDeleteModal called'); // Debug
+
+        // Get data from button
+        const facturaId = button.getAttribute('data-factura-id');
+        const facturaNumero = button.getAttribute('data-factura-numero');
+
+        console.log('Factura ID:', facturaId, 'Numero:', facturaNumero); // Debug
+
+        // Update modal content
+        document.getElementById('facturaNumeroModal').textContent = '#' + facturaNumero;
+        document.getElementById('confirmDeleteBtn').href = '/facturas/eliminar/' + facturaId;
+
+        // Show modal
+        const modalElement = document.getElementById('deleteModal');
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+
+        console.log('Modal shown'); // Debug
+    }
+
+    // Alternative approach - Event delegation (backup)
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM loaded');
+
+        // Event delegation approach as backup
+        document.body.addEventListener('click', function(event) {
+            if (event.target.closest('.delete-btn')) {
+                console.log('Delete button clicked via event delegation');
+
+                const button = event.target.closest('.delete-btn');
+                const facturaId = button.getAttribute('data-factura-id');
+                const facturaNumero = button.getAttribute('data-factura-numero');
+
+                // Update modal content
+                document.getElementById('facturaNumeroModal').textContent = '#' + facturaNumero;
+                document.getElementById('confirmDeleteBtn').href = '/facturas/eliminar/' + facturaId;
+
+                // Show modal
+                const modalElement = document.getElementById('deleteModal');
+                const modal = new bootstrap.Modal(modalElement);
+                modal.show();
+            }
+        });
+    });
+
+    // Auto-dismiss alerts after 5 seconds
+    setTimeout(function() {
+        const alerts = document.querySelectorAll('.alert-dismissible');
+        alerts.forEach(function(alert) {
+            const alertInstance = bootstrap.Alert.getOrCreateInstance(alert);
+            if (alertInstance) {
+                alertInstance.close();
+            }
+        });
+    }, 5000);
+
+    // Test function - you can call this from browser console to test
+    function testModal() {
+        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        modal.show();
+    }
+</script>
+</body>
+</html>

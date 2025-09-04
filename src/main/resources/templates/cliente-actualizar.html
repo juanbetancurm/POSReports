@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} ?: 'Actualizar Cliente'">Actualizar Cliente</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px 15px 0 0;
+            margin: -2rem -2rem 2rem -2rem;
+        }
+
+        .client-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+<!-- Navigation -->
+<div th:replace="fragments/header :: header"></div>
+
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="/" class="text-decoration-none">
+                    <i class="fas fa-home"></i> Inicio
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="/clientes/listar" class="text-decoration-none">Clientes</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                Actualizar Cliente
+            </li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="form-container">
+                <div class="form-header">
+                    <div class="text-center">
+                        <div class="client-avatar-large" th:text="${#strings.substring((cliente.nombre ?: 'CL'), 0, 2).toUpperCase()}">
+                            CL
+                        </div>
+                        <h2 class="mb-1">
+                            <i class="fas fa-user-edit me-2"></i>
+                            <span th:text="${titulo} ?: 'Actualizar Cliente'">Actualizar Cliente</span>
+                        </h2>
+                        <p class="mb-0 opacity-75">
+                            Modifique la información del cliente
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Client Info -->
+                <div class="alert alert-info" th:if="${cliente.id}">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <div>
+                            <strong>Cliente ID:</strong> <span th:text="${cliente.id}">1</span><br>
+                            <small class="text-muted">
+                                Editando información del cliente
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Messages -->
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <span th:text="${error}">Error message</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Success Messages -->
+                <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${mensaje}">Success message</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Update Form -->
+                <form th:action="@{'/clientes/actualizar/' + ${cliente.id}}"
+                      method="post"
+                      th:object="${cliente}"
+                      id="clienteUpdateForm"
+                      novalidate>
+
+                    <!-- Hidden ID field -->
+                    <input type="hidden" th:field="*{id}">
+
+                    <!-- Basic Information -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input type="text"
+                                       class="form-control"
+                                       id="nombre"
+                                       th:field="*{nombre}"
+                                       placeholder="Nombre completo"
+                                       required>
+                                <label for="nombre" class="required-field">
+                                    <i class="fas fa-user me-1"></i>Nombre Completo
+                                </label>
+                                <div th:if="${#fields.hasErrors('nombre')}" class="invalid-feedback d-block">
+                                    <span th:errors="*{nombre}">Nombre error</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input type="email"
+                                       class="form-control"
+                                       id="email"
+                                       th:field="*{email}"
+                                       placeholder="correo@ejemplo.com">
+                                <label for="email">
+                                    <i class="fas fa-envelope me-1"></i>Correo Electrónico
+                                </label>
+                                <div th:if="${#fields.hasErrors('email')}" class="invalid-feedback d-block">
+                                    <span th:errors="*{email}">Email error</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input type="tel"
+                                       class="form-control"
+                                       id="telefono"
+                                       th:field="*{telefono}"
+                                       placeholder="Número de teléfono">
+                                <label for="telefono">
+                                    <i class="fas fa-phone me-1"></i>Teléfono
+                                </label>
+                                <div th:if="${#fields.hasErrors('telefono')}" class="invalid-feedback d-block">
+                                    <span th:errors="*{telefono}">Telefono error</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input type="text"
+                                       class="form-control"
+                                       id="cedula"
+                                       th:field="*{cedula}"
+                                       placeholder="Número de cédula">
+                                <label for="cedula">
+                                    <i class="fas fa-id-card me-1"></i>Cédula
+                                </label>
+                                <div th:if="${#fields.hasErrors('cedula')}" class="invalid-feedback d-block">
+                                    <span th:errors="*{cedula}">Cedula error</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="form-floating mb-4">
+                        <textarea class="form-control"
+                                  id="direccion"
+                                  th:field="*{direccion}"
+                                  placeholder="Dirección completa..."
+                                  style="height: 100px"></textarea>
+                        <label for="direccion">
+                            <i class="fas fa-map-marker-alt me-1"></i>Dirección
+                        </label>
+                        <div th:if="${#fields.hasErrors('direccion')}" class="invalid-feedback d-block">
+                            <span th:errors="*{direccion}">Direccion error</span>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <a href="/clientes/listar" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Volver a la Lista
+                            </a>
+
+                            <!-- FIXED: Use data attributes instead of string parameters in onclick -->
+                            <button type="button"
+                                    class="btn btn-outline-info ms-2"
+                                    th:data-cliente-id="${cliente.id}"
+                                    onclick="verDetalleCliente(this.dataset.clienteId)">
+                                <i class="fas fa-eye me-2"></i>
+                                Ver Detalles
+                            </button>
+                        </div>
+
+                        <div>
+                            <button type="reset" class="btn btn-outline-warning me-2">
+                                <i class="fas fa-undo me-2"></i>
+                                Restaurar
+                            </button>
+
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save me-2"></i>
+                                Actualizar Cliente
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="fragments/footer :: footer"></div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // FIXED: Functions now accept parameters properly
+    function verDetalleCliente(clienteId) {
+        // Function implementation here
+        console.log('Ver detalles del cliente:', clienteId);
+    }
+
+    function confirmarEliminacion(clienteId) {
+        // Get client name from data attribute if needed
+        const clienteNombre = document.querySelector(`[data-cliente-id="${clienteId}"]`).dataset.clienteNombre;
+
+        if (confirm(`¿Está seguro de eliminar el cliente "${clienteNombre || 'este cliente'}"?`)) {
+            if (confirm('Esta acción no se puede deshacer. ¿Continuar?')) {
+                window.location.href = `/clientes/eliminar/${clienteId}`;
+            }
+        }
+    }
+
+    function toggleEstado(clienteId) {
+        // Get current state from data attribute
+        const button = document.querySelector(`[data-cliente-id="${clienteId}"]`);
+        const estadoActual = button.dataset.clienteEstado;
+        const nuevoEstado = estadoActual === 'Activo' ? 'Inactivo' : 'Activo';
+        const accion = nuevoEstado === 'Activo' ? 'activar' : 'desactivar';
+
+        if (confirm(`¿Está seguro de ${accion} este cliente?`)) {
+            window.location.href = `/clientes/toggle-estado/${clienteId}`;
+        }
+    }
+</script>
+</body>
+</html>

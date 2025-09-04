@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Producto - Sistema de Inventario</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body style="background-color: #f8f9fa;">
+
+<!-- Header Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-info">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-store me-2"></i>Volver a Inicio
+        </a>
+    </div>
+</nav>
+
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="text-info fw-bold mb-0">Formulario de Registro de Producto</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="/static" class="text-decoration-none">Inicio</a></li>
+                            <li class="breadcrumb-item"><a href="/productos/listar" class="text-decoration-none">Productos</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Nuevo Producto</li>
+                        </ol>
+                    </nav>
+                </div>
+                <a href="/productos/listar" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Volver a la Lista
+                </a>
+            </div>
+
+            <!-- Error/Success Messages -->
+            <div th:if="${mensaje}" th:class="${'alert alert-' + (tipoMensaje == 'success' ? 'success' : (tipoMensaje == 'warning' ? 'warning' : 'danger')) + ' alert-dismissible fade show'}" role="alert">
+                <i th:class="${tipoMensaje == 'success' ? 'fas fa-check-circle' : (tipoMensaje == 'warning' ? 'fas fa-exclamation-triangle' : 'fas fa-times-circle')}" class="me-2"></i>
+                <span th:text="${mensaje}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Main Form Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-box-open me-2"></i>Información del Producto
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/productos/insertar}" th:object="${producto}" method="post" novalidate>
+
+                        <div class="row g-3">
+                            <!-- Nombre del Producto -->
+                            <div class="col-md-6">
+                                <label for="nombre" class="form-label fw-bold">
+                                    <i class="fas fa-tag me-1 text-info"></i>Nombre del Producto *
+                                </label>
+                                <input type="text"
+                                       id="nombre"
+                                       th:field="*{nombre}"
+                                       class="form-control form-control-lg"
+                                       th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid' : ''"
+                                       placeholder="Ingrese el nombre del producto"
+                                       maxlength="100"
+                                       required>
+                                <div th:if="${#fields.hasErrors('nombre')}" class="invalid-feedback">
+                                    <span th:errors="*{nombre}"></span>
+                                </div>
+                            </div>
+
+                            <!-- Proveedor -->
+                            <div class="col-md-6">
+                                <label for="proveedor" class="form-label fw-bold">
+                                    <i class="fas fa-truck me-1 text-info"></i>Proveedor *
+                                </label>
+                                <select id="proveedor"
+                                        th:field="*{proveedor}"
+                                        class="form-select form-select-lg"
+                                        th:classappend="${#fields.hasErrors('proveedor')} ? 'is-invalid' : ''"
+                                        required>
+                                    <option value="">Seleccione un proveedor</option>
+                                    <option th:each="proveedor : ${proveedores}"
+                                            th:value="${proveedor.id}"
+                                            th:text="${proveedor.nombre}">
+                                        Proveedor
+                                    </option>
+                                </select>
+                                <div th:if="${#fields.hasErrors('proveedor')}" class="invalid-feedback">
+                                    <span th:errors="*{proveedor}"></span>
+                                </div>
+                                <div class="form-text">
+                                    <small><i class="fas fa-info-circle text-muted me-1"></i>Seleccione el proveedor del producto</small>
+                                </div>
+                            </div>
+
+                            <!-- Descripción del Producto -->
+                            <div class="col-12">
+                                <label for="descripcion" class="form-label fw-bold">
+                                    <i class="fas fa-align-left me-1 text-info"></i>Descripción del Producto
+                                </label>
+                                <textarea id="descripcion"
+                                          th:field="*{descripcion}"
+                                          class="form-control"
+                                          th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid' : ''"
+                                          placeholder="Ingrese una descripción detallada del producto"
+                                          rows="3"
+                                          maxlength="255"></textarea>
+                                <div th:if="${#fields.hasErrors('descripcion')}" class="invalid-feedback">
+                                    <span th:errors="*{descripcion}"></span>
+                                </div>
+                                <div class="form-text">
+                                    <small><i class="fas fa-info-circle text-muted me-1"></i>Máximo 255 caracteres</small>
+                                </div>
+                            </div>
+
+                            <!-- Valor del Producto -->
+                            <div class="col-md-6">
+                                <label for="valor" class="form-label fw-bold">
+                                    <i class="fas fa-dollar-sign me-1 text-info"></i>Precio Unitario *
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number"
+                                           id="valor"
+                                           th:field="*{valor}"
+                                           class="form-control form-control-lg"
+                                           th:classappend="${#fields.hasErrors('valor')} ? 'is-invalid' : ''"
+                                           placeholder="0.00"
+                                           step="0.01"
+                                           min="0.01"
+                                           max="999999999.99"
+                                           required>
+                                    <div th:if="${#fields.hasErrors('valor')}" class="invalid-feedback">
+                                        <span th:errors="*{valor}"></span>
+                                    </div>
+                                </div>
+                                <div class="form-text">
+                                    <small><i class="fas fa-info-circle text-muted me-1"></i>Precio en pesos colombianos</small>
+                                </div>
+                            </div>
+
+                            <!-- Cantidad del Producto -->
+                            <div class="col-md-6">
+                                <label for="cantidad" class="form-label fw-bold">
+                                    <i class="fas fa-boxes me-1 text-info"></i>Cantidad/Stock Inicial *
+                                </label>
+                                <input type="number"
+                                       id="cantidad"
+                                       th:field="*{cantidad}"
+                                       class="form-control form-control-lg"
+                                       th:classappend="${#fields.hasErrors('cantidad')} ? 'is-invalid' : ''"
+                                       placeholder="0"
+                                       min="0"
+                                       max="999999"
+                                       required>
+                                <div th:if="${#fields.hasErrors('cantidad')}" class="invalid-feedback">
+                                    <span th:errors="*{cantidad}"></span>
+                                </div>
+                                <div class="form-text">
+                                    <small><i class="fas fa-info-circle text-muted me-1"></i>Stock inicial del producto</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product Summary Card -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card bg-light border-info">
+                                    <div class="card-body">
+                                        <h6 class="card-title text-info">
+                                            <i class="fas fa-info-circle me-2"></i>Información Adicional
+                                        </h6>
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <small class="text-muted">Estado:</small>
+                                                <p class="mb-0"><span class="badge bg-success">Activo</span></p>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <small class="text-muted">Fecha de Registro:</small>
+                                                <p class="mb-0" th:text="${#dates.format(#dates.createNow(), 'dd/MM/yyyy')}">06/03/2024</p>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <small class="text-muted">Valor Total Inicial:</small>
+                                                <p class="mb-0" id="valorTotal">$0.00</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Required Fields Notice -->
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="alert alert-light border-start border-info border-3" role="alert">
+                                    <small class="text-muted">
+                                        <i class="fas fa-asterisk text-danger me-1" style="font-size: 8px;"></i>
+                                        Los campos marcados con asterisco (*) son obligatorios
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex gap-3 justify-content-center">
+                                    <button type="submit" class="btn btn-info btn-lg px-5">
+                                        <i class="fas fa-save me-2"></i>Guardar Producto
+                                    </button>
+                                    <button type="reset" class="btn btn-outline-secondary btn-lg px-4">
+                                        <i class="fas fa-undo me-2"></i>Limpiar
+                                    </button>
+                                    <a href="/productos/listar" class="btn btn-outline-dark btn-lg px-4">
+                                        <i class="fas fa-times me-2"></i>Cancelar
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card mt-4 border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">
+                        <i class="fas fa-lightbulb me-2"></i>Consejos para el registro
+                    </h6>
+                    <ul class="list-unstyled small text-muted mb-0">
+                        <li><i class="fas fa-check text-info me-2"></i>Asegúrese de que el nombre del producto sea descriptivo y único</li>
+                        <li><i class="fas fa-check text-info me-2"></i>Seleccione el proveedor correcto para facilitar la gestión</li>
+                        <li><i class="fas fa-check text-info me-2"></i>El precio debe incluir todos los costos relevantes</li>
+                        <li><i class="fas fa-check text-info me-2"></i>El stock inicial puede actualizarse posteriormente</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<!-- Form Validation and Calculation Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Real-time validation feedback
+        const form = document.querySelector('form');
+        const inputs = form.querySelectorAll('input[required], textarea[required], select[required]');
+        const valorInput = document.getElementById('valor');
+        const cantidadInput = document.getElementById('cantidad');
+        const valorTotalDisplay = document.getElementById('valorTotal');
+
+        inputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                validateField(this);
+            });
+
+            input.addEventListener('input', function() {
+                if (this.classList.contains('is-invalid')) {
+                    validateField(this);
+                }
+            });
+        });
+
+        function validateField(field) {
+            const isValid = field.checkValidity();
+            field.classList.toggle('is-valid', isValid && field.value.trim() !== '');
+            field.classList.toggle('is-invalid', !isValid);
+        }
+
+        // Calculate total value
+        function calculateTotalValue() {
+            const valor = parseFloat(valorInput.value) || 0;
+            const cantidad = parseInt(cantidadInput.value) || 0;
+            const total = valor * cantidad;
+
+            valorTotalDisplay.textContent = '$' + total.toLocaleString('es-CO', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // Update total value when price or quantity changes
+        valorInput.addEventListener('input', calculateTotalValue);
+        cantidadInput.addEventListener('input', calculateTotalValue);
+
+        // Format price input
+        valorInput.addEventListener('blur', function() {
+            if (this.value) {
+                const value = parseFloat(this.value);
+                if (!isNaN(value)) {
+                    this.value = value.toFixed(2);
+                    calculateTotalValue();
+                }
+            }
+        });
+
+        // Limit descripcion characters
+        const descripcionInput = document.getElementById('descripcion');
+        if (descripcionInput) {
+            descripcionInput.addEventListener('input', function() {
+                const remaining = 255 - this.value.length;
+                let helpText = this.parentNode.querySelector('.form-text small');
+                if (helpText) {
+                    if (remaining < 50) {
+                        helpText.innerHTML = `<i class="fas fa-exclamation-triangle text-warning me-1"></i>Caracteres restantes: ${remaining}`;
+                    } else {
+                        helpText.innerHTML = '<i class="fas fa-info-circle text-muted me-1"></i>Máximo 255 caracteres';
+                    }
+                }
+            });
+        }
+
+        // Form submission validation
+        form.addEventListener('submit', function(e) {
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        });
+
+        // Reset form handler
+        form.addEventListener('reset', function() {
+            // Clear validation classes
+            inputs.forEach(input => {
+                input.classList.remove('is-valid', 'is-invalid');
+            });
+            form.classList.remove('was-validated');
+
+            // Reset total value
+            setTimeout(() => {
+                calculateTotalValue();
+            }, 10);
+        });
+
+        // Initial calculation
+        calculateTotalValue();
+    });
+</script>
+
+</body>
+</html>

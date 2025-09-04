@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} ?: 'Lista de Usuarios'">Lista de Usuarios</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+        }
+        .btn-action {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            margin: 0 0.125rem;
+            font-size: 0.875rem;
+        }
+        .usuario-info {
+            display: flex;
+            align-items: center;
+        }
+        .usuario-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-right: 1rem;
+        }
+        .usuario-details {
+            flex-grow: 1;
+        }
+        .usuario-name {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0;
+        }
+        .usuario-email {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-bottom: 0;
+        }
+        .search-card {
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        .rol-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+        }
+        .rol-administrador { background-color: #dc3545; color: white; }
+        .rol-usuario { background-color: #28a745; color: white; }
+        .rol-moderador { background-color: #ffc107; color: black; }
+    </style>
+</head>
+
+<body>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-store me-2"></i>Volver a Inicio
+        </a>
+    </div>
+</nav>
+
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">
+                    <i class="fas fa-users-cog me-2"></i>
+                    <span th:text="${titulo} ?: 'Lista de Usuarios'">Lista de Usuarios</span>
+                </h2>
+                <div class="d-flex gap-2">
+                    <a href="/usuarios/insertar" class="btn btn-success">
+                        <i class="fas fa-user-plus me-2"></i>Nuevo Usuario
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div th:if="${mensaje}"
+         th:class="'alert alert-dismissible fade show ' + (${tipoMensaje == 'error'} ? 'alert-danger' : (${tipoMensaje == 'warning'} ? 'alert-warning' : 'alert-success'))"
+         role="alert">
+        <span th:text="${mensaje}">Mensaje</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Search Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card search-card">
+                <div class="card-body">
+                    <h6 class="card-title mb-3">
+                        <i class="fas fa-search me-2"></i>Buscar Usuarios
+                    </h6>
+                    <form method="get" action="/usuarios/buscar">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <input type="text"
+                                       class="form-control"
+                                       name="nombre"
+                                       placeholder="Buscar por nombre..."
+                                       th:value="${nombre}">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="email"
+                                       class="form-control"
+                                       name="email"
+                                       placeholder="Buscar por email..."
+                                       th:value="${email}">
+                            </div>
+                            <div class="col-md-2">
+                                <select class="form-control" name="rol">
+                                    <option value="">Todos los roles</option>
+                                    <option value="Administrador" th:selected="${rol == 'Administrador'}">Administrador</option>
+                                    <option value="Usuario" th:selected="${rol == 'Usuario'}">Usuario</option>
+                                    <option value="Moderador" th:selected="${rol == 'Moderador'}">Moderador</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="d-flex gap-1">
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                    <a href="/usuarios/listar" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Usuarios Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-table me-2"></i>Usuarios Registrados
+                        <span class="badge bg-light text-dark ms-2" th:text="${usuarios?.size()} ?: 0">0</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div th:if="${usuarios == null or usuarios.isEmpty()}" class="text-center py-5">
+                        <i class="fas fa-users-cog fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No hay usuarios registrados</h5>
+                        <p class="text-muted mb-4">Comience agregando su primer usuario al sistema</p>
+                        <a href="/usuarios/insertar" class="btn btn-success">
+                            <i class="fas fa-user-plus me-2"></i>Crear Primer Usuario
+                        </a>
+                    </div>
+
+                    <div th:if="${usuarios != null and not usuarios.isEmpty()}">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="usuariosTable">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>Rol</th>
+                                    <th>Estado</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="usuario : ${usuarios}">
+                                    <td>
+                                        <div class="usuario-info">
+                                            <div class="usuario-avatar" th:text="${#strings.substring(usuario.nombre, 0, 2).toUpperCase()}">US</div>
+                                            <div class="usuario-details">
+                                                <p class="usuario-name" th:text="${usuario.nombre}">Nombre Usuario</p>
+                                                <p class="usuario-email" th:text="${usuario.email}">email@ejemplo.com</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span th:class="'badge rol-' + ${usuario.rol.toLowerCase()}"
+                                              th:text="${usuario.rol}">Administrador</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">Activo</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <!-- Ver detalles
+                                            <a th:href="@{'/usuarios/ver/' + ${usuario.id}}"
+                                               class="btn btn-sm btn-outline-primary btn-action"
+                                               title="Ver detalles">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            -->
+                                            <!-- Editar -->
+                                            <a th:href="@{'/usuarios/actualizar/' + ${usuario.id}}"
+                                               class="btn btn-sm btn-outline-warning btn-action"
+                                               title="Editar usuario">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <!-- Cambiar contraseña
+                                            <a th:href="@{'/usuarios/cambiar-password/' + ${usuario.id}}"
+                                               class="btn btn-sm btn-outline-info btn-action"
+                                               title="Cambiar contraseña">
+                                                <i class="fas fa-key"></i>
+                                            </a>
+                                            -->
+                                            <!-- Cambiar rol (solo si no es el último admin) -->
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-secondary btn-action"
+                                                    title="Cambiar rol"
+                                                    th:data-usuario-id="${usuario.id}"
+                                                    th:data-usuario-nombre="${usuario.nombre}"
+                                                    th:data-usuario-rol="${usuario.rol}"
+                                                    onclick="showRoleModal(this)">
+                                                <i class="fas fa-user-tag"></i>
+                                            </button>
+                                            <!-- Eliminar (solo si se puede) -->
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger btn-action delete-btn"
+                                                    title="Eliminar usuario"
+                                                    th:data-usuario-id="${usuario.id}"
+                                                    th:data-usuario-nombre="${usuario.nombre}"
+                                                    onclick="showDeleteModal(this)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                    Confirmar Eliminación
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <i class="fas fa-user-times fa-3x text-danger mb-3"></i>
+                    <h5>¿Está seguro que desea eliminar este usuario?</h5>
+                    <p class="text-muted mb-3">
+                        Usuario: <strong id="usuarioNombreModal">Nombre del Usuario</strong>
+                    </p>
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>¡Atención!</strong> Esta acción no se puede deshacer. No se puede eliminar el último usuario administrador del sistema.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </button>
+                <a id="confirmDeleteBtn" href="#" class="btn btn-danger">
+                    <i class="fas fa-trash me-2"></i>Eliminar Usuario
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Role Change Modal -->
+<div class="modal fade" id="roleModal" tabindex="-1" aria-labelledby="roleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="roleModalLabel">
+                    <i class="fas fa-user-tag text-info me-2"></i>
+                    Cambiar Rol de Usuario
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <i class="fas fa-user-cog fa-2x text-info mb-2"></i>
+                    <h6>Usuario: <strong id="roleUsuarioNombreModal">Nombre del Usuario</strong></h6>
+                    <p class="text-muted small">Rol actual: <span id="roleActualModal" class="badge bg-secondary">Actual</span></p>
+                </div>
+                <form id="roleChangeForm" method="post">
+                    <div class="form-group">
+                        <label for="nuevoRol" class="form-label">Seleccione el nuevo rol:</label>
+                        <select class="form-select" id="nuevoRol" name="nuevoRol" required>
+                            <option value="">Seleccione un rol...</option>
+                            <option value="Administrador">Administrador</option>
+                            <option value="Usuario">Usuario</option>
+                            <option value="Moderador">Moderador</option>
+                        </select>
+                    </div>
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <small>No se puede cambiar el rol del último administrador del sistema.</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-info" onclick="submitRoleChange()">
+                    <i class="fas fa-save me-2"></i>Cambiar Rol
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // GLOBAL FUNCTION - Delete modal
+    function showDeleteModal(button) {
+        console.log('showDeleteModal called'); // Debug
+
+        // Get data from button
+        const usuarioId = button.getAttribute('data-usuario-id');
+        const usuarioNombre = button.getAttribute('data-usuario-nombre');
+
+        console.log('Usuario ID:', usuarioId, 'Nombre:', usuarioNombre); // Debug
+
+        // Update modal content
+        document.getElementById('usuarioNombreModal').textContent = usuarioNombre;
+        document.getElementById('confirmDeleteBtn').href = '/usuarios/eliminar/' + usuarioId;
+
+        // Show modal
+        const modalElement = document.getElementById('deleteModal');
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+
+        console.log('Modal shown'); // Debug
+    }
+
+    // GLOBAL FUNCTION - Role change modal
+    function showRoleModal(button) {
+        console.log('showRoleModal called'); // Debug
+
+        // Get data from button
+        const usuarioId = button.getAttribute('data-usuario-id');
+        const usuarioNombre = button.getAttribute('data-usuario-nombre');
+        const usuarioRol = button.getAttribute('data-usuario-rol');
+
+        console.log('Usuario ID:', usuarioId, 'Nombre:', usuarioNombre, 'Rol:', usuarioRol); // Debug
+
+        // Update modal content
+        document.getElementById('roleUsuarioNombreModal').textContent = usuarioNombre;
+        document.getElementById('roleActualModal').textContent = usuarioRol;
+        document.getElementById('roleActualModal').className = 'badge rol-' + usuarioRol.toLowerCase();
+
+        // Set form action
+        document.getElementById('roleChangeForm').action = '/usuarios/cambiar-rol/' + usuarioId;
+
+        // Reset select
+        document.getElementById('nuevoRol').value = '';
+
+        // Show modal
+        const modalElement = document.getElementById('roleModal');
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+
+        console.log('Role modal shown'); // Debug
+    }
+
+    function submitRoleChange() {
+        const form = document.getElementById('roleChangeForm');
+        const nuevoRol = document.getElementById('nuevoRol').value;
+
+        if (!nuevoRol) {
+            alert('Por favor seleccione un rol');
+            return;
+        }
+
+        form.submit();
+    }
+
+    // Alternative approach - Event delegation (backup)
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM loaded');
+
+        // Event delegation approach as backup
+        document.body.addEventListener('click', function(event) {
+            if (event.target.closest('.delete-btn')) {
+                console.log('Delete button clicked via event delegation');
+
+                const button = event.target.closest('.delete-btn');
+                const usuarioId = button.getAttribute('data-usuario-id');
+                const usuarioNombre = button.getAttribute('data-usuario-nombre');
+
+                // Update modal content
+                document.getElementById('usuarioNombreModal').textContent = usuarioNombre;
+                document.getElementById('confirmDeleteBtn').href = '/usuarios/eliminar/' + usuarioId;
+
+                // Show modal
+                const modalElement = document.getElementById('deleteModal');
+                const modal = new bootstrap.Modal(modalElement);
+                modal.show();
+            }
+        });
+    });
+
+    // Auto-dismiss alerts after 5 seconds
+    setTimeout(function() {
+        const alerts = document.querySelectorAll('.alert-dismissible');
+        alerts.forEach(function(alert) {
+            const alertInstance = bootstrap.Alert.getOrCreateInstance(alert);
+            if (alertInstance) {
+                alertInstance.close();
+            }
+        });
+    }, 5000);
+
+    // Test function - you can call this from browser console to test
+    function testModal() {
+        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        modal.show();
+    }
+</script>
+</body>
+</html>

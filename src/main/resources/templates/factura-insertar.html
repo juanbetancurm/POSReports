@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Factura - Sistema de Inventario</title>
+
+    <!-- CSRF Token for AJAX requests -->
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
+    <!-- Bootstrap 5 CSS -->
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .form-header {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px 15px 0 0;
+            margin: -2rem -2rem 2rem -2rem;
+        }
+        .factura-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin: 0 auto 1rem;
+        }
+        .required-field::after {
+            content: " *";
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .product-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid #dee2e6;
+        }
+        .product-card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        .product-list-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .stock-info {
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+        .stock-warning {
+            color: #dc3545;
+            font-weight: 600;
+        }
+        .stock-success {
+            color: #28a745;
+            font-weight: 600;
+        }
+        .total-section {
+            background: #e7f3ff;
+            border: 2px solid #007bff;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .total-amount {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #007bff;
+        }
+    </style>
+</head>
+
+<body style="background-color: #f8f9fa;">
+
+<!-- Header Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-success">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/static">
+            <i class="fas fa-store me-2"></i>Volver a Inicio
+        </a>
+    </div>
+</nav>
+
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
+
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="text-success fw-bold mb-0">Formulario de Registro de Factura</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="/static" class="text-decoration-none">Inicio</a></li>
+                            <li class="breadcrumb-item"><a href="/facturas/listar" class="text-decoration-none">Facturas</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Nueva Factura</li>
+                        </ol>
+                    </nav>
+                </div>
+                <a href="/facturas/listar" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Volver a la Lista
+                </a>
+            </div>
+
+            <!-- Error/Success Messages -->
+            <div th:if="${mensaje}" th:class="${'alert alert-' + (tipoMensaje == 'success' ? 'success' : (tipoMensaje == 'warning' ? 'warning' : 'danger')) + ' alert-dismissible fade show'}" role="alert">
+                <i th:class="${tipoMensaje == 'success' ? 'fas fa-check-circle' : (tipoMensaje == 'warning' ? 'fas fa-exclamation-triangle' : 'fas fa-times-circle')}" class="me-2"></i>
+                <span th:text="${mensaje}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Main Form Card -->
+            <div class="form-container">
+                <div class="form-header">
+                    <div class="text-center">
+                        <div class="factura-avatar-large">
+                            <i class="fas fa-receipt"></i>
+                        </div>
+                        <h2 class="mb-1">
+                            <i class="fas fa-plus me-2"></i>Nueva Factura
+                        </h2>
+                        <p class="mb-0 opacity-75">
+                            Complete la información para crear una nueva factura
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Factura Basic Info -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-calendar me-2"></i>Fecha Factura
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="factura-fecha" th:text="'Fecha: ' + ${#temporals.format(factura.fecha, 'dd/MM/yyyy')}">Fecha: 06/03/2024</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0 required-field">
+                                    <i class="fas fa-user me-2"></i>Seleccione un Cliente
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <select class="form-select form-select-lg" id="clienteId" name="clienteId" required>
+                                    <option value="">Seleccionar cliente...</option>
+                                    <option th:each="cliente : ${clientes}"
+                                            th:value="${cliente.id}"
+                                            th:text="${cliente.nombre + ' - ' + cliente.cedula}">
+                                        Cliente - Cédula
+                                    </option>
+                                </select>
+                                <div class="form-text">
+                                    <small><i class="fas fa-info-circle text-muted me-1"></i>Seleccione el cliente para continuar</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Selection Section -->
+                <div class="product-section">
+                    <h4 class="text-success mb-3">
+                        <i class="fas fa-shopping-cart me-2"></i>Seleccione su producto y Agrégelo para la compra
+                    </h4>
+
+                    <form id="productForm">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label for="productoId" class="form-label fw-bold">Seleccione un Producto</label>
+                                <select class="form-select form-select-lg" id="productoId" name="productoId">
+                                    <option value="">Seleccionar producto...</option>
+                                    <option th:each="producto : ${productos}"
+                                            th:value="${producto.id}"
+                                            th:text="${producto.nombre + ' - ' + producto.valor + ' - Disponibles - ' + producto.cantidad}"
+                                            th:data-precio="${producto.valor}"
+                                            th:data-stock="${producto.cantidad}">
+                                        Producto - Precio - Stock
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="cantidad" class="form-label fw-bold">Cantidad del Producto</label>
+                                <input type="number" class="form-control form-control-lg" id="cantidad" name="cantidad"
+                                       min="1" value="1" required>
+                                <div class="stock-info mt-1" id="stockInfo">
+                                    <span id="stockMessage">Stock del Producto: 0</span>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">&nbsp;</label>
+                                <button type="button" class="btn btn-success btn-lg d-block w-100" id="agregarProducto" disabled>
+                                    <i class="fas fa-plus me-1"></i>Agregar Producto
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Products List -->
+                <div class="product-list-container">
+                    <div class="table-responsive">
+                        <table class="table table-striped" id="productosTable">
+                            <thead class="table-success">
+                            <tr>
+                                <th>#</th>
+                                <th>Nombre Producto</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unitario</th>
+                                <th>Precio Total</th>
+                                <th>Acciones</th>
+                            </tr>
+                            </thead>
+                            <tbody id="productosBody">
+                            <!-- Products will be added here dynamically -->
+                            <tr id="emptyMessage">
+                                <td colspan="6" class="text-center text-muted">
+                                    <i class="fas fa-box-open fa-2x mb-2"></i>
+                                    <p>No hay productos agregados aún</p>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Total Section -->
+                <div class="total-section">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h5 class="mb-0">
+                                <i class="fas fa-calculator me-2"></i>Total Factura
+                            </h5>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <span class="total-amount" id="totalFactura">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="d-flex gap-3 justify-content-center">
+                            <button type="button" class="btn btn-success btn-lg px-5" id="guardarFactura" disabled>
+                                <i class="fas fa-save me-2"></i>Guardar Factura
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-lg px-4" id="limpiarTodo">
+                                <i class="fas fa-undo me-2"></i>Limpiar Todo
+                            </button>
+                            <a href="/facturas/listar" class="btn btn-outline-dark btn-lg px-4">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card mt-4 border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">
+                        <i class="fas fa-lightbulb me-2"></i>Instrucciones para crear factura
+                    </h6>
+                    <ul class="list-unstyled small text-muted mb-0">
+                        <li><i class="fas fa-check text-success me-2"></i>Seleccione un cliente antes de agregar productos</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Verifique la disponibilidad de stock antes de agregar</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Puede agregar múltiples productos a la misma factura</li>
+                        <li><i class="fas fa-check text-success me-2"></i>El total se calcula automáticamente</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<!-- Factura Management Script -->
+<script>
+    let productosEnFactura = [];
+    let totalFactura = 0;
+    let productoCounter = 1;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const clienteSelect = document.getElementById('clienteId');
+        const productoSelect = document.getElementById('productoId');
+        const cantidadInput = document.getElementById('cantidad');
+        const agregarBtn = document.getElementById('agregarProducto');
+        const guardarBtn = document.getElementById('guardarFactura');
+        const limpiarBtn = document.getElementById('limpiarTodo');
+        const stockMessage = document.getElementById('stockMessage');
+
+        // Client selection handler
+        clienteSelect.addEventListener('change', function() {
+            checkFormValidity();
+        });
+
+        // Product selection handler
+        productoSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            if (selectedOption.value) {
+                const stock = parseInt(selectedOption.dataset.stock) || 0;
+                const precio = parseFloat(selectedOption.dataset.precio) || 0;
+
+                stockMessage.textContent = `Stock del Producto: ${stock}`;
+                stockMessage.className = stock > 0 ? 'stock-info stock-success' : 'stock-info stock-warning';
+
+                cantidadInput.max = stock;
+                cantidadInput.value = Math.min(1, stock);
+
+                checkProductValidity();
+            } else {
+                stockMessage.textContent = 'Stock del Producto: 0';
+                stockMessage.className = 'stock-info';
+                agregarBtn.disabled = true;
+            }
+        });
+
+        // Quantity change handler
+        cantidadInput.addEventListener('input', function() {
+            checkProductValidity();
+        });
+
+        // Add product handler
+        agregarBtn.addEventListener('click', function() {
+            addProductToTable();
+        });
+
+        // Save factura handler
+        guardarBtn.addEventListener('click', function() {
+            saveFactura();
+        });
+
+        // Clear all handler
+        limpiarBtn.addEventListener('click', function() {
+            if (confirm('¿Está seguro de limpiar todo el formulario?')) {
+                clearForm();
+            }
+        });
+
+        function checkFormValidity() {
+            const hasCliente = clienteSelect.value !== '';
+            const hasProductos = productosEnFactura.length > 0;
+
+            guardarBtn.disabled = !(hasCliente && hasProductos);
+        }
+
+        function checkProductValidity() {
+            const selectedOption = productoSelect.options[productoSelect.selectedIndex];
+            const stock = parseInt(selectedOption?.dataset?.stock) || 0;
+            const cantidad = parseInt(cantidadInput.value) || 0;
+            const hasProduct = productoSelect.value !== '';
+
+            agregarBtn.disabled = !(hasProduct && cantidad > 0 && cantidad <= stock);
+        }
+
+        function addProductToTable() {
+            const productoSelect = document.getElementById('productoId');
+            const selectedOption = productoSelect.options[productoSelect.selectedIndex];
+            const cantidad = parseInt(document.getElementById('cantidad').value);
+
+            if (!selectedOption.value) return;
+
+            const producto = {
+                id: selectedOption.value,
+                nombre: selectedOption.text.split(' - ')[0],
+                precio: parseFloat(selectedOption.dataset.precio),
+                cantidad: cantidad,
+                total: parseFloat(selectedOption.dataset.precio) * cantidad
+            };
+
+            // Check if product already exists
+            const existingIndex = productosEnFactura.findIndex(p => p.id === producto.id);
+            if (existingIndex >= 0) {
+                // Update quantity
+                productosEnFactura[existingIndex].cantidad += cantidad;
+                productosEnFactura[existingIndex].total = productosEnFactura[existingIndex].precio * productosEnFactura[existingIndex].cantidad;
+            } else {
+                // Add new product
+                productosEnFactura.push(producto);
+            }
+
+            updateProductsTable();
+            clearProductForm();
+            checkFormValidity();
+        }
+
+        function updateProductsTable() {
+            const tbody = document.getElementById('productosBody');
+            const emptyMessage = document.getElementById('emptyMessage');
+
+            if (productosEnFactura.length === 0) {
+                emptyMessage.style.display = 'table-row';
+                return;
+            }
+
+            emptyMessage.style.display = 'none';
+
+            // Clear existing rows except empty message
+            while (tbody.children.length > 1) {
+                tbody.removeChild(tbody.lastChild);
+            }
+
+            totalFactura = 0;
+
+            productosEnFactura.forEach((producto, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${producto.nombre}</td>
+                    <td>${producto.cantidad}</td>
+                    <td>$${producto.precio.toLocaleString('es-CO', {minimumFractionDigits: 2})}</td>
+                    <td>$${producto.total.toLocaleString('es-CO', {minimumFractionDigits: 2})}</td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeProduct(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+                totalFactura += producto.total;
+            });
+
+            document.getElementById('totalFactura').textContent =
+                '$' + totalFactura.toLocaleString('es-CO', {minimumFractionDigits: 2});
+        }
+
+        function clearProductForm() {
+            document.getElementById('productoId').value = '';
+            document.getElementById('cantidad').value = '1';
+            document.getElementById('stockMessage').textContent = 'Stock del Producto: 0';
+            document.getElementById('stockMessage').className = 'stock-info';
+            document.getElementById('agregarProducto').disabled = true;
+        }
+
+        function clearForm() {
+            document.getElementById('clienteId').value = '';
+            productosEnFactura = [];
+            updateProductsTable();
+            clearProductForm();
+            checkFormValidity();
+        }
+
+        function saveFactura() {
+            const clienteId = document.getElementById('clienteId').value;
+
+            if (!clienteId || productosEnFactura.length === 0) {
+                alert('Por favor complete todos los campos requeridos');
+                return;
+            }
+
+            // Create form and submit
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/facturas/crear';
+
+            // Add CSRF token
+            const csrfToken = document.querySelector('meta[name="_csrf"]');
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]');
+
+            if (csrfToken && csrfHeader) {
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = '_csrf';
+                csrfInput.value = csrfToken.getAttribute('content');
+                form.appendChild(csrfInput);
+            }
+
+            const clienteInput = document.createElement('input');
+            clienteInput.type = 'hidden';
+            clienteInput.name = 'clienteId';
+            clienteInput.value = clienteId;
+            form.appendChild(clienteInput);
+
+            // Store products in session storage for next step
+            sessionStorage.setItem('productosParaFactura', JSON.stringify(productosEnFactura));
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        // Global function for removing products
+        window.removeProduct = function(index) {
+            if (confirm('¿Eliminar este producto de la factura?')) {
+                productosEnFactura.splice(index, 1);
+                updateProductsTable();
+                checkFormValidity();
+            }
+        };
+
+        // Initialize form state
+        checkFormValidity();
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} ?: 'Agregar Productos a Factura'">Agregar Productos a Factura</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .form-header {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px 15px 0 0;
+            margin: -2rem -2rem 2rem -2rem;
+        }
+        .factura-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin: 0 auto 1rem;
+        }
+        .factura-info-card {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+        .product-section {
+            background: #e7f3ff;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid #b6d7ff;
+        }
+        .stock-info {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+        .stock-warning {
+            color: #dc3545;
+            font-weight: 600;
+        }
+        .stock-success {
+            color: #28a745;
+            font-weight: 600;
+        }
+        .total-section {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .total-amount {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #28a745;
+        }
+        .product-row:hover {
+            background-color: #f8f9fa;
+        }
+        .quantity-input {
+            width: 80px;
+            text-align: center;
+        }
+        .btn-action-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+
+<body style="background-color: #f8f9fa;">
+
+<!-- Header Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-success">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/static">
+            <i class="fas fa-store me-2"></i>Volver a Inicio
+        </a>
+    </div>
+</nav>
+
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="text-success fw-bold mb-0" th:text="${titulo} ?: 'Agregar Productos a Factura'">Agregar Productos a Factura</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="/static" class="text-decoration-none">Inicio</a></li>
+                            <li class="breadcrumb-item"><a href="/facturas/listar" class="text-decoration-none">Facturas</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Agregar Productos</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div>
+                    <a href="/facturas/listar" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-list me-2"></i>Lista de Facturas
+                    </a>
+                    <a th:href="@{'/facturas/ver/' + ${factura.id}}" class="btn btn-outline-info">
+                        <i class="fas fa-eye me-2"></i>Ver Factura
+                    </a>
+                </div>
+            </div>
+
+            <!-- Error/Success Messages -->
+            <div th:if="${mensaje}" th:class="${'alert alert-' + (tipoMensaje == 'success' ? 'success' : (tipoMensaje == 'warning' ? 'warning' : 'danger')) + ' alert-dismissible fade show'}" role="alert">
+                <i th:class="${tipoMensaje == 'success' ? 'fas fa-check-circle' : (tipoMensaje == 'warning' ? 'fas fa-exclamation-triangle' : 'fas fa-times-circle')}" class="me-2"></i>
+                <span th:text="${mensaje}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Main Container -->
+            <div class="form-container">
+                <div class="form-header">
+                    <div class="text-center">
+                        <div class="factura-avatar-large" th:text="'#' + ${factura.id}">
+                            #1
+                        </div>
+                        <h3 class="mb-1">
+                            <i class="fas fa-shopping-cart me-2"></i>
+                            Factura Número: <span th:text="${factura.id}">001</span>
+                        </h3>
+                        <p class="mb-0 opacity-75">
+                            Gestione los productos de esta factura
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Factura Information -->
+                <div class="factura-info-card">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6 class="text-muted mb-1">Fecha Factura</h6>
+                            <p class="factura-fecha" th:text="'Fecha: ' + ${#temporals.format(factura.fecha, 'dd/MM/yyyy')}">Fecha: 06/03/2024</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6 class="text-muted mb-1">Cliente</h6>
+                            <p class="h5 mb-0" th:text="${factura.cliente?.nombre ?: 'Cliente no disponible'}">Freddy Camacho</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6 class="text-muted mb-1">Total Actual</h6>
+                            <p class="h5 mb-0 text-success" th:text="'$' + ${#numbers.formatDecimal(factura.total, 1, 2)}">$16,000</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Addition Section -->
+                <div class="product-section">
+                    <h4 class="text-primary mb-3">
+                        <i class="fas fa-plus-circle me-2"></i>Seleccione su producto y Agrégelo para la compra
+                    </h4>
+
+                    <form action="/facturas/agregar-producto" method="post" id="productForm">
+                        <input type="hidden" name="facturaId" th:value="${factura.id}">
+
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label for="productoId" class="form-label fw-bold">Seleccione un Producto</label>
+                                <select class="form-select form-select-lg" id="productoId" name="productoId" required>
+                                    <option value="">Seleccionar producto...</option>
+                                    <option th:each="producto : ${productos}"
+                                            th:value="${producto.id}"
+                                            th:text="${producto.nombre + ' - ' + producto.valor + ' - Disponibles - ' + producto.cantidad}"
+                                            th:data-precio="${producto.valor}"
+                                            th:data-stock="${producto.cantidad}">
+                                        Producto - Precio - Stock
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="cantidad" class="form-label fw-bold">Cantidad del Producto</label>
+                                <input type="number" class="form-control form-control-lg" id="cantidad" name="cantidad"
+                                       min="1" value="1" required>
+                                <div class="stock-info" id="stockInfo">
+                                    <span id="stockMessage">Stock del Producto: 0</span>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">&nbsp;</label>
+                                <button type="submit" class="btn btn-success btn-lg d-block w-100" id="agregarProducto">
+                                    <i class="fas fa-plus me-1"></i>Agregar Producto
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Current Products Table -->
+                <div class="mt-4">
+                    <h5 class="mb-3">
+                        <i class="fas fa-list me-2"></i>Productos en la Factura
+                        <span class="badge bg-primary ms-2" th:text="${productosEnFactura?.size()} ?: 0">0</span>
+                    </h5>
+
+                    <div th:if="${productosEnFactura == null or productosEnFactura.isEmpty()}" class="text-center py-5">
+                        <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                        <h6 class="text-muted">No hay productos en esta factura aún</h6>
+                        <p class="text-muted">Agregue productos usando el formulario de arriba</p>
+                    </div>
+
+                    <div th:if="${productosEnFactura != null and not productosEnFactura.isEmpty()}">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-success">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Nombre Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio Unitario</th>
+                                    <th>Precio Total</th>
+                                    <th>Acciones</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="item, iterStat : ${productosEnFactura}" class="product-row">
+                                    <td th:text="${iterStat.count}">1</td>
+                                    <td th:text="${item.producto?.nombre ?: 'Producto no disponible'}">Lata de Atún</td>
+                                    <td>
+                                        <form method="post" action="/facturas/actualizar-cantidad" class="d-inline">
+                                            <input type="hidden" name="facturaId" th:value="${factura.id}">
+                                            <input type="hidden" name="productoId" th:value="${item.producto?.id}">
+                                            <div class="input-group input-group-sm" style="width: 120px;">
+                                                <input type="number" class="form-control quantity-input"
+                                                       name="nuevaCantidad" th:value="${item.cantidad}"
+                                                       min="0" onchange="this.form.submit()">
+                                                <button class="btn btn-outline-primary btn-sm" type="submit">
+                                                    <i class="fas fa-sync-alt"></i>
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </td>
+                                    <td th:text="'$' + ${#numbers.formatDecimal(item.producto?.valor ?: 0, 1, 2)}">$2,000</td>
+                                    <td>
+                                        <strong th:text="'$' + ${#numbers.formatDecimal(item.total ?: 0, 1, 2)}">$4,000</strong>
+                                    </td>
+                                    <td>
+                                        <form method="post" action="/facturas/remover-producto" class="d-inline">
+                                            <input type="hidden" name="facturaId" th:value="${factura.id}">
+                                            <input type="hidden" name="productoId" th:value="${item.producto?.id}">
+                                            <button type="button" class="btn btn-outline-danger btn-sm btn-action-sm"
+                                                    onclick="confirmRemoveProduct(this)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Section -->
+                <div class="total-section">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h5 class="mb-0">
+                                <i class="fas fa-calculator me-2"></i>Total Factura
+                            </h5>
+                            <small class="text-muted">Total actualizado automáticamente</small>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <span class="total-amount" th:text="'$' + ${#numbers.formatDecimal(factura.total ?: 0, 1, 2)}">$16,000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="d-flex gap-3 justify-content-center flex-wrap">
+                            <!-- Finalize Factura -->
+                            <form method="post" th:action="@{'/facturas/finalizar/' + ${factura.id}}" class="d-inline">
+                                <button type="submit" class="btn btn-success btn-lg px-4"
+                                        th:disabled="${productosEnFactura == null or productosEnFactura.isEmpty()}">
+                                    <i class="fas fa-check me-2"></i>Finalizar Factura
+                                </button>
+                            </form>
+
+                            <!-- Print Preview -->
+                            <a th:href="@{'/facturas/imprimir/' + ${factura.id}}"
+                               class="btn btn-info btn-lg px-4" target="_blank"
+                               th:disabled="${productosEnFactura == null or productosEnFactura.isEmpty()}">
+                                <i class="fas fa-print me-2"></i>Vista Previa
+                            </a>
+
+                            <!-- View Details -->
+                            <a th:href="@{'/facturas/ver/' + ${factura.id}}" class="btn btn-outline-primary btn-lg px-4">
+                                <i class="fas fa-eye me-2"></i>Ver Detalles
+                            </a>
+
+                            <!-- Cancel Factura -->
+                            <button type="button" class="btn btn-outline-danger btn-lg px-4" onclick="confirmCancelFactura()">
+                                <i class="fas fa-times me-2"></i>Cancelar Factura
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card mt-4 border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">
+                        <i class="fas fa-lightbulb me-2"></i>Gestión de productos en factura
+                    </h6>
+                    <ul class="list-unstyled small text-muted mb-0">
+                        <li><i class="fas fa-check text-success me-2"></i>Agregue productos seleccionando desde el menú desplegable</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Modifique cantidades directamente en la tabla</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Elimine productos usando el botón de eliminar</li>
+                        <li><i class="fas fa-check text-success me-2"></i>El total se actualiza automáticamente</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Finalice la factura cuando esté completa</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const productoSelect = document.getElementById('productoId');
+        const cantidadInput = document.getElementById('cantidad');
+        const stockMessage = document.getElementById('stockMessage');
+        const agregarBtn = document.getElementById('agregarProducto');
+
+        // Product selection handler
+        productoSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            if (selectedOption.value) {
+                const stock = parseInt(selectedOption.dataset.stock) || 0;
+                const precio = parseFloat(selectedOption.dataset.precio) || 0;
+
+                stockMessage.textContent = `Stock del Producto: ${stock}`;
+                stockMessage.className = stock > 0 ? 'stock-info stock-success' : 'stock-info stock-warning';
+
+                cantidadInput.max = stock;
+                cantidadInput.value = Math.min(1, stock);
+
+                agregarBtn.disabled = stock <= 0;
+            } else {
+                stockMessage.textContent = 'Stock del Producto: 0';
+                stockMessage.className = 'stock-info';
+                agregarBtn.disabled = true;
+            }
+        });
+
+        // Quantity change handler
+        cantidadInput.addEventListener('input', function() {
+            const selectedOption = productoSelect.options[productoSelect.selectedIndex];
+            const stock = parseInt(selectedOption?.dataset?.stock) || 0;
+            const cantidad = parseInt(this.value) || 0;
+
+            agregarBtn.disabled = !(productoSelect.value !== '' && cantidad > 0 && cantidad <= stock);
+        });
+    });
+
+    // Confirm remove product
+    function confirmRemoveProduct(button) {
+        if (confirm('¿Está seguro de eliminar este producto de la factura?\n\nEl stock del producto será restaurado.')) {
+            const form = button.closest('form');
+            form.submit();
+        }
+    }
+
+    // Confirm cancel factura
+    function confirmCancelFactura() {
+        const facturaId = [[${factura.id}]];
+
+        if (confirm('¿Está seguro de cancelar esta factura?\n\n• Se restaurará el stock de todos los productos\n• Esta acción no se puede deshacer\n\n¿Continuar?')) {
+            window.location.href = `/facturas/eliminar/${facturaId}`;
+        }
+    }
+
+    // Auto-dismiss alerts after 5 seconds
+    setTimeout(function() {
+        const alerts = document.querySelectorAll('.alert-dismissible');
+        alerts.forEach(function(alert) {
+            const alertInstance = bootstrap.Alert.getOrCreateInstance(alert);
+            if (alertInstance) {
+                alertInstance.close();
+            }
+        });
+    }, 5000);
+</script>
+
+</body>
+</html>

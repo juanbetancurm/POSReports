@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} ?: 'Sistema de Inventario'">Sistema de Inventario</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <!-- DataTables CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.10.21/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+</head>
+
+<nav th:fragment="header" class="navbar navbar-expand-lg navbar-dark"
+     style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+
+    <div class="container-fluid">
+        <!-- Brand -->
+        <a class="navbar-brand fw-bold" href="/">
+            <i class="fas fa-box me-2"></i>
+            Sistema de Inventario
+        </a>
+
+        <!-- Mobile Toggle Button -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav" aria-controls="navbarNav"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Navigation Menu -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <!-- Dashboard -->
+                <li class="nav-item">
+                    <a class="nav-link" href="/">
+                        <i class="fas fa-tachometer-alt me-1"></i>
+                        Dashboard
+                    </a>
+                </li>
+
+                <!-- Proveedores Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="proveedorDropdown"
+                       role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-truck me-1"></i>
+                        Proveedores
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="proveedorDropdown">
+                        <li><a class="dropdown-item" href="/proveedores/listar">
+                            <i class="fas fa-list me-2"></i>Lista de Proveedores
+                        </a></li>
+                        <li><a class="dropdown-item" href="/proveedores/insertar">
+                            <i class="fas fa-plus me-2"></i>Nuevo Proveedor
+                        </a></li>
+                    </ul>
+                </li>
+
+                <!-- Productos Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="productoDropdown"
+                       role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-boxes me-1"></i>
+                        Productos
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="productoDropdown">
+                        <li><a class="dropdown-item" href="/productos/listar">
+                            <i class="fas fa-list me-2"></i>Lista de Productos
+                        </a></li>
+                        <li><a class="dropdown-item" href="/productos/insertar">
+                            <i class="fas fa-plus me-2"></i>Nuevo Producto
+                        </a></li>
+                    </ul>
+                </li>
+
+                <!-- Clientes Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="clienteDropdown"
+                       role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-users me-1"></i>
+                        Clientes
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="clienteDropdown">
+                        <li><a class="dropdown-item" href="/clientes/listar">
+                            <i class="fas fa-list me-2"></i>Lista de Clientes
+                        </a></li>
+                        <li><a class="dropdown-item" href="/clientes/insertar">
+                            <i class="fas fa-plus me-2"></i>Nuevo Cliente
+                        </a></li>
+                    </ul>
+                </li>
+
+                <!-- Facturas Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="facturaDropdown"
+                       role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-file-invoice me-1"></i>
+                        Facturas
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="facturaDropdown">
+                        <li><a class="dropdown-item" href="/facturas/listar">
+                            <i class="fas fa-list me-2"></i>Lista de Facturas
+                        </a></li>
+                        <li><a class="dropdown-item" href="/facturas/insertar">
+                            <i class="fas fa-plus me-2"></i>Nueva Factura
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/facturas/hoy">
+                            <i class="fas fa-calendar-day me-2"></i>Facturas de Hoy
+                        </a></li>
+                        <li><a class="dropdown-item" href="/facturas/mes-actual">
+                            <i class="fas fa-calendar-alt me-2"></i>Facturas del Mes
+                        </a></li>
+                    </ul>
+                </li>
+
+                <!-- Usuarios Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="usuarioDropdown"
+                       role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-user-cog me-1"></i>
+                        Usuarios
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="usuarioDropdown">
+                        <li><a class="dropdown-item" href="/usuarios/listar">
+                            <i class="fas fa-list me-2"></i>Lista de Usuarios
+                        </a></li>
+                        <li><a class="dropdown-item" href="/usuarios/insertar">
+                            <i class="fas fa-plus me-2"></i>Nuevo Usuario
+                        </a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <!-- Right Side - User Info and Logout -->
+            <ul class="navbar-nav">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown"
+                       role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-user-circle me-1"></i>
+                        <span sec:authentication="name">Usuario</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                        <li><h6 class="dropdown-header">
+                            <i class="fas fa-user me-2"></i>
+                            <span sec:authentication="name">Usuario</span>
+                        </h6></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/profile">
+                            <i class="fas fa-user-edit me-2"></i>Mi Perfil
+                        </a></li>
+                        <li><a class="dropdown-item" href="/settings">
+                            <i class="fas fa-cog me-2"></i>Configuración
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form th:action="@{/logout}" method="post" class="d-inline">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Breadcrumb Fragment -->
+<div th:fragment="breadcrumb" class="container-fluid bg-light py-2">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item">
+                <a href="/" class="text-decoration-none">
+                    <i class="fas fa-home"></i> Inicio
+                </a>
+            </li>
+            <li th:if="${breadcrumbs}" th:each="breadcrumb : ${breadcrumbs}"
+                class="breadcrumb-item"
+                th:classappend="${breadcrumb.active} ? 'active' : ''">
+                <a th:if="${not breadcrumb.active}"
+                   th:href="${breadcrumb.url}"
+                   th:text="${breadcrumb.title}"
+                   class="text-decoration-none">Breadcrumb</a>
+                <span th:if="${breadcrumb.active}"
+                      th:text="${breadcrumb.title}">Current</span>
+            </li>
+        </ol>
+    </nav>
+</div>
+
+<style>
+    .navbar-nav .dropdown-menu {
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: none;
+        margin-top: 0.5rem;
+    }
+
+    .navbar-nav .dropdown-item {
+        border-radius: 5px;
+        margin: 0.25rem 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .navbar-nav .dropdown-item:hover {
+        background-color: #f8f9fa;
+        transform: translateX(5px);
+    }
+
+    .navbar-brand {
+        font-size: 1.3rem;
+    }
+
+    .nav-link {
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .nav-link:hover {
+        transform: translateY(-1px);
+    }
+
+    .breadcrumb-item + .breadcrumb-item::before {
+        content: "›";
+        font-weight: bold;
+    }
+</style>
+</html>

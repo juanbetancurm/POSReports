@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} ?: 'Actualizar Proveedor'">Actualizar Proveedor</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px 15px 0 0;
+            margin: -2rem -2rem 2rem -2rem;
+        }
+
+        .proveedor-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .info-badge {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            border-radius: 25px;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+<!-- Navigation -->
+<div th:replace="fragments/header :: header"></div>
+
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="/" class="text-decoration-none">
+                    <i class="fas fa-home"></i> Inicio
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="/proveedores/listar" class="text-decoration-none">Proveedores</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                Actualizar Proveedor
+            </li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="form-container">
+                <div class="form-header">
+                    <div class="text-center">
+                        <div class="proveedor-avatar-large" th:text="${#strings.substring((proveedor.nombre ?: 'PR'), 0, 2).toUpperCase()}">
+                            PR
+                        </div>
+                        <h2 class="mb-1">
+                            <i class="fas fa-truck-loading me-2"></i>
+                            <span th:text="${titulo} ?: 'Actualizar Proveedor'">Actualizar Proveedor</span>
+                        </h2>
+                        <p class="mb-0 opacity-75">
+                            Modifique la información del proveedor
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Proveedor Info -->
+                <div class="alert alert-info" th:if="${proveedor.id}">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <div>
+                            <strong>Proveedor ID:</strong> <span th:text="${proveedor.id}">1</span><br>
+                            <small class="text-muted">
+                                Editando información del proveedor
+                                <span th:if="${cantidadProductos != null}">
+                                    - <span class="info-badge">
+                                        <i class="fas fa-boxes me-1"></i>
+                                        <span th:text="${cantidadProductos}">0</span> productos
+                                    </span>
+                                </span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Messages -->
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <span th:text="${error}">Error message</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Success Messages -->
+                <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${mensaje}">Success message</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Update Form -->
+                <form th:action="@{'/proveedores/actualizar/' + ${proveedor.id}}"
+                      method="post"
+                      th:object="${proveedor}"
+                      id="proveedorUpdateForm"
+                      novalidate>
+
+                    <!-- Hidden ID field -->
+                    <input type="hidden" th:field="*{id}">
+
+                    <!-- Basic Information -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="form-floating mb-3">
+                                <input type="text"
+                                       class="form-control"
+                                       id="nombre"
+                                       th:field="*{nombre}"
+                                       placeholder="Nombre del proveedor"
+                                       required
+                                       maxlength="100">
+                                <label for="nombre" class="required-field">
+                                    <i class="fas fa-truck me-1"></i>Nombre del Proveedor
+                                </label>
+                                <div th:if="${#fields.hasErrors('nombre')}" class="invalid-feedback d-block">
+                                    <span th:errors="*{nombre}">Nombre error</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input type="tel"
+                                       class="form-control"
+                                       id="celular"
+                                       th:field="*{celular}"
+                                       placeholder="Número de celular"
+                                       pattern="[0-9]{7,10}"
+                                       maxlength="20">
+                                <label for="celular">
+                                    <i class="fas fa-mobile-alt me-1"></i>Celular de Contacto
+                                </label>
+                                <div th:if="${#fields.hasErrors('celular')}" class="invalid-feedback d-block">
+                                    <span th:errors="*{celular}">Celular error</span>
+                                </div>
+                                <small class="text-muted">Solo números, entre 7 y 10 dígitos</small>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <textarea class="form-control"
+                                          id="direccion"
+                                          th:field="*{direccion}"
+                                          placeholder="Dirección completa..."
+                                          style="height: 100px"
+                                          maxlength="255"></textarea>
+                                <label for="direccion">
+                                    <i class="fas fa-map-marker-alt me-1"></i>Dirección
+                                </label>
+                                <div th:if="${#fields.hasErrors('direccion')}" class="invalid-feedback d-block">
+                                    <span th:errors="*{direccion}">Dirección error</span>
+                                </div>
+                                <small class="text-muted">Máximo 255 caracteres</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <a href="/proveedores/listar" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Volver a la Lista
+                            </a>
+
+                            <button type="button"
+                                    class="btn btn-outline-info ms-2"
+                                    th:data-proveedor-id="${proveedor.id}"
+                                    onclick="verDetalleProveedor(this.dataset.proveedorId)">
+                                <i class="fas fa-eye me-2"></i>
+                                Ver Detalles
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-outline-primary ms-2"
+                                    th:data-proveedor-id="${proveedor.id}"
+                                    onclick="verProductosProveedor(this.dataset.proveedorId)">
+                                <i class="fas fa-boxes me-2"></i>
+                                Ver Productos
+                            </button>
+                        </div>
+
+                        <div>
+                            <button type="reset" class="btn btn-outline-warning me-2">
+                                <i class="fas fa-undo me-2"></i>
+                                Restaurar
+                            </button>
+
+                            <button type="submit" class="btn btn-info">
+                                <i class="fas fa-save me-2"></i>
+                                Actualizar Proveedor
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Additional Actions Card -->
+            <div class="card mt-4" th:if="${proveedor.id}">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>Acciones Adicionales
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <a th:href="@{'/proveedores/productos/' + ${proveedor.id}}"
+                               class="btn btn-outline-primary w-100">
+                                <i class="fas fa-boxes me-2"></i>
+                                Gestionar Productos
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a th:href="@{'/proveedores/ver/' + ${proveedor.id}}"
+                               class="btn btn-outline-info w-100">
+                                <i class="fas fa-file-alt me-2"></i>
+                                Ver Detalles Completos
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button"
+                                    class="btn btn-outline-danger w-100"
+                                    th:data-proveedor-id="${proveedor.id}"
+                                    th:data-proveedor-nombre="${proveedor.nombre}"
+                                    onclick="confirmarEliminacion(this.dataset.proveedorId, this.dataset.proveedorNombre)">
+                                <i class="fas fa-trash me-2"></i>
+                                Eliminar Proveedor
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="fragments/footer :: footer"></div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Functions with proper parameter handling
+    function verDetalleProveedor(proveedorId) {
+        window.location.href = '/proveedores/ver/' + proveedorId;
+    }
+
+    function verProductosProveedor(proveedorId) {
+        window.location.href = '/proveedores/productos/' + proveedorId;
+    }
+
+    function confirmarEliminacion(proveedorId, proveedorNombre) {
+        if (confirm(`¿Está seguro de eliminar el proveedor "${proveedorNombre}"?`)) {
+            if (confirm('Esta acción no se puede deshacer y fallará si el proveedor tiene productos asociados. ¿Continuar?')) {
+                window.location.href = `/proveedores/eliminar/${proveedorId}`;
+            }
+        }
+    }
+
+    // Form validation and enhancement
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('proveedorUpdateForm');
+        const nombreInput = document.getElementById('nombre');
+        const celularInput = document.getElementById('celular');
+        const direccionInput = document.getElementById('direccion');
+
+        // Real-time validation
+        [nombreInput, celularInput, direccionInput].forEach(input => {
+            if (input) {
+                input.addEventListener('blur', function() {
+                    validateField(this);
+                });
+
+                input.addEventListener('input', function() {
+                    if (this.classList.contains('is-invalid')) {
+                        validateField(this);
+                    }
+                });
+            }
+        });
+
+        function validateField(field) {
+            const isValid = field.checkValidity();
+            field.classList.toggle('is-valid', isValid && field.value.trim() !== '');
+            field.classList.toggle('is-invalid', !isValid);
+        }
+
+        // Format celular input
+        if (celularInput) {
+            celularInput.addEventListener('input', function(e) {
+                // Keep only numbers
+                let value = this.value.replace(/[^0-9]/g, '');
+
+                // Limit to 10 digits
+                if (value.length > 10) {
+                    value = value.substring(0, 10);
+                }
+
+                this.value = value;
+
+                // Validate length
+                if (value.length > 0 && (value.length < 7 || value.length > 10)) {
+                    this.setCustomValidity('El celular debe tener entre 7 y 10 dígitos');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        }
+
+        // Validate nombre uniqueness (excluding current proveedor)
+        if (nombreInput) {
+            const originalNombre = nombreInput.value.trim();
+            let validationTimeout;
+
+            nombreInput.addEventListener('blur', function() {
+                const nombre = this.value.trim();
+
+                // Skip validation if name hasn't changed
+                if (nombre === originalNombre || nombre.length < 2) {
+                    return;
+                }
+
+                // Clear previous timeout
+                if (validationTimeout) {
+                    clearTimeout(validationTimeout);
+                }
+
+                // Validate after a short delay
+                validationTimeout = setTimeout(() => {
+                    fetch(`/proveedores/api/existe-nombre/${encodeURIComponent(nombre)}`)
+                        .then(response => response.json())
+                        .then(exists => {
+                            if (exists) {
+                                nombreInput.setCustomValidity('Ya existe otro proveedor con este nombre');
+                                nombreInput.classList.add('is-invalid');
+
+                                // Show custom error message
+                                let feedback = nombreInput.parentNode.querySelector('.invalid-feedback');
+                                if (feedback) {
+                                    feedback.textContent = 'Ya existe otro proveedor con este nombre';
+                                }
+                            } else {
+                                nombreInput.setCustomValidity('');
+                                nombreInput.classList.remove('is-invalid');
+                                nombreInput.classList.add('is-valid');
+                            }
+                        })
+                        .catch(error => {
+                            console.log('Error validating nombre:', error);
+                        });
+                }, 500);
+            });
+        }
+
+        // Character counter for direccion
+        if (direccionInput) {
+            const maxLength = parseInt(direccionInput.getAttribute('maxlength')) || 255;
+
+            // Create counter element
+            const counter = document.createElement('small');
+            counter.className = 'text-muted float-end mt-1';
+            direccionInput.parentNode.appendChild(counter);
+
+            function updateCounter() {
+                const remaining = maxLength - direccionInput.value.length;
+                counter.textContent = `${direccionInput.value.length}/${maxLength} caracteres`;
+                counter.className = remaining < 20 ? 'text-warning float-end mt-1' : 'text-muted float-end mt-1';
+            }
+
+            direccionInput.addEventListener('input', updateCounter);
+            updateCounter(); // Initial count
+        }
+
+        // Form submission validation
+        form.addEventListener('submit', function(e) {
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                // Focus on first invalid field
+                const firstInvalid = form.querySelector(':invalid');
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                }
+            }
+            form.classList.add('was-validated');
+        });
+
+        // Reset form validation state
+        const resetBtn = form.querySelector('button[type="reset"]');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function() {
+                setTimeout(() => {
+                    form.classList.remove('was-validated');
+                    form.querySelectorAll('.is-valid, .is-invalid').forEach(el => {
+                        el.classList.remove('is-valid', 'is-invalid');
+                    });
+                }, 10);
+            });
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/header :: head}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Proveedor - Sistema de Inventario</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body style="background-color: #f8f9fa;">
+
+<!-- Header Navigation -->
+<nav th:replace="~{fragments/header :: header}"></nav>
+
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="text-info fw-bold mb-0">Formulario de Registro de Proveedor</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Inicio</a></li>
+                            <li class="breadcrumb-item"><a href="/proveedores/listar" class="text-decoration-none">Proveedores</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Nuevo Proveedor</li>
+                        </ol>
+                    </nav>
+                </div>
+                <a href="/proveedores/listar" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Volver a la Lista
+                </a>
+            </div>
+
+            <!-- Error/Success Messages -->
+            <div th:if="${mensaje}" th:class="${'alert alert-' + (tipoMensaje == 'success' ? 'success' : (tipoMensaje == 'warning' ? 'warning' : 'danger')) + ' alert-dismissible fade show'}" role="alert">
+                <i th:class="${tipoMensaje == 'success' ? 'fas fa-check-circle' : (tipoMensaje == 'warning' ? 'fas fa-exclamation-triangle' : 'fas fa-times-circle')}" class="me-2"></i>
+                <span th:text="${mensaje}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Main Form Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-truck-loading me-2"></i>Información del Proveedor
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/proveedores/insertar}" th:object="${proveedor}" method="post" novalidate>
+
+                        <div class="row g-3">
+                            <!-- Nombre del Proveedor -->
+                            <div class="col-md-12">
+                                <label for="nombre" class="form-label fw-bold">
+                                    <i class="fas fa-truck me-1 text-info"></i>Nombre del Proveedor *
+                                </label>
+                                <input type="text"
+                                       id="nombre"
+                                       th:field="*{nombre}"
+                                       class="form-control form-control-lg"
+                                       th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid' : ''"
+                                       placeholder="Ingrese el nombre de la empresa proveedora"
+                                       required
+                                       maxlength="100">
+                                <div th:if="${#fields.hasErrors('nombre')}" class="invalid-feedback">
+                                    <span th:errors="*{nombre}"></span>
+                                </div>
+                                <div class="form-text">
+                                    <small><i class="fas fa-info-circle text-muted me-1"></i>Nombre único de la empresa (máximo 100 caracteres)</small>
+                                </div>
+                            </div>
+
+                            <!-- Celular del Proveedor -->
+                            <div class="col-md-6">
+                                <label for="celular" class="form-label fw-bold">
+                                    <i class="fas fa-mobile-alt me-1 text-info"></i>Celular de Contacto
+                                </label>
+                                <input type="tel"
+                                       id="celular"
+                                       th:field="*{celular}"
+                                       class="form-control form-control-lg"
+                                       th:classappend="${#fields.hasErrors('celular')} ? 'is-invalid' : ''"
+                                       placeholder="Ingrese el número de celular"
+                                       pattern="[0-9]{7,10}"
+                                       maxlength="20">
+                                <div th:if="${#fields.hasErrors('celular')}" class="invalid-feedback">
+                                    <span th:errors="*{celular}"></span>
+                                </div>
+                                <div class="form-text">
+                                    <small><i class="fas fa-info-circle text-muted me-1"></i>Formato: 3001234567 (solo números, 7-10 dígitos)</small>
+                                </div>
+                            </div>
+
+                            <!-- Direccion del Proveedor -->
+                            <div class="col-md-6">
+                                <label for="direccion" class="form-label fw-bold">
+                                    <i class="fas fa-map-marker-alt me-1 text-info"></i>Dirección
+                                </label>
+                                <textarea id="direccion"
+                                          th:field="*{direccion}"
+                                          class="form-control"
+                                          th:classappend="${#fields.hasErrors('direccion')} ? 'is-invalid' : ''"
+                                          placeholder="Ingrese la dirección completa del proveedor"
+                                          rows="3"
+                                          maxlength="255"></textarea>
+                                <div th:if="${#fields.hasErrors('direccion')}" class="invalid-feedback">
+                                    <span th:errors="*{direccion}"></span>
+                                </div>
+                                <div class="form-text">
+                                    <small><i class="fas fa-info-circle text-muted me-1"></i>Dirección completa incluyendo ciudad (máximo 255 caracteres)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Required Fields Notice -->
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="alert alert-light border-start border-info border-3" role="alert">
+                                    <small class="text-muted">
+                                        <i class="fas fa-asterisk text-danger me-1" style="font-size: 8px;"></i>
+                                        Los campos marcados con asterisco (*) son obligatorios
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex gap-3 justify-content-center">
+                                    <button type="submit" class="btn btn-info btn-lg px-5">
+                                        <i class="fas fa-save me-2"></i>Guardar Proveedor
+                                    </button>
+                                    <button type="reset" class="btn btn-outline-secondary btn-lg px-4">
+                                        <i class="fas fa-undo me-2"></i>Limpiar
+                                    </button>
+                                    <a href="/proveedores/listar" class="btn btn-outline-dark btn-lg px-4">
+                                        <i class="fas fa-times me-2"></i>Cancelar
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card mt-4 border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">
+                        <i class="fas fa-lightbulb me-2"></i>Consejos para el registro
+                    </h6>
+                    <ul class="list-unstyled small text-muted mb-0">
+                        <li><i class="fas fa-check text-info me-2"></i>Asegúrese de que el nombre del proveedor sea único en el sistema</li>
+                        <li><i class="fas fa-check text-info me-2"></i>La dirección completa facilita la logística de entregas</li>
+                        <li><i class="fas fa-check text-info me-2"></i>Un número de celular válido es importante para la comunicación</li>
+                        <li><i class="fas fa-check text-info me-2"></i>Todos los campos excepto el nombre son opcionales</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<!-- Form Validation Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Real-time validation feedback
+        const form = document.querySelector('form');
+        const inputs = form.querySelectorAll('input[required], textarea[required]');
+
+        inputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                validateField(this);
+            });
+
+            input.addEventListener('input', function() {
+                if (this.classList.contains('is-invalid')) {
+                    validateField(this);
+                }
+            });
+        });
+
+        function validateField(field) {
+            const isValid = field.checkValidity();
+            field.classList.toggle('is-valid', isValid && field.value.trim() !== '');
+            field.classList.toggle('is-invalid', !isValid);
+        }
+
+        // Format celular input (only numbers for Colombian format)
+        const celularInput = document.getElementById('celular');
+        if (celularInput) {
+            celularInput.addEventListener('input', function(e) {
+                // Keep only numbers
+                let value = this.value.replace(/[^0-9]/g, '');
+
+                // Limit to 10 digits
+                if (value.length > 10) {
+                    value = value.substring(0, 10);
+                }
+
+                this.value = value;
+
+                // Validate length
+                if (value.length > 0 && (value.length < 7 || value.length > 10)) {
+                    this.setCustomValidity('El celular debe tener entre 7 y 10 dígitos');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        }
+
+        // Validate nombre uniqueness on blur
+        const nombreInput = document.getElementById('nombre');
+        if (nombreInput) {
+            let validationTimeout;
+
+            nombreInput.addEventListener('blur', function() {
+                const nombre = this.value.trim();
+
+                if (nombre.length >= 2) {
+                    // Clear previous timeout
+                    if (validationTimeout) {
+                        clearTimeout(validationTimeout);
+                    }
+
+                    // Validate after a short delay to avoid excessive requests
+                    validationTimeout = setTimeout(() => {
+                        fetch(`/proveedores/api/existe-nombre/${encodeURIComponent(nombre)}`)
+                            .then(response => response.json())
+                            .then(exists => {
+                                if (exists) {
+                                    nombreInput.setCustomValidity('Ya existe un proveedor con este nombre');
+                                    nombreInput.classList.add('is-invalid');
+
+                                    // Show custom error message
+                                    let feedback = nombreInput.parentNode.querySelector('.invalid-feedback');
+                                    if (feedback) {
+                                        feedback.textContent = 'Ya existe un proveedor con este nombre';
+                                    }
+                                } else {
+                                    nombreInput.setCustomValidity('');
+                                    nombreInput.classList.remove('is-invalid');
+                                    nombreInput.classList.add('is-valid');
+                                }
+                            })
+                            .catch(error => {
+                                console.log('Error validating nombre:', error);
+                                // Don't show error to user, just log it
+                            });
+                    }, 500);
+                }
+            });
+        }
+
+        // Character counter for direccion
+        const direccionInput = document.getElementById('direccion');
+        if (direccionInput) {
+            const maxLength = parseInt(direccionInput.getAttribute('maxlength'));
+
+            // Create counter element
+            const counter = document.createElement('small');
+            counter.className = 'text-muted float-end';
+            direccionInput.parentNode.appendChild(counter);
+
+            function updateCounter() {
+                const remaining = maxLength - direccionInput.value.length;
+                counter.textContent = `${direccionInput.value.length}/${maxLength} caracteres`;
+                counter.className = remaining < 20 ? 'text-warning float-end' : 'text-muted float-end';
+            }
+
+            direccionInput.addEventListener('input', updateCounter);
+            updateCounter(); // Initial count
+        }
+
+        // Form submission validation
+        form.addEventListener('submit', function(e) {
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                // Focus on first invalid field
+                const firstInvalid = form.querySelector(':invalid');
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                }
+            }
+            form.classList.add('was-validated');
+        });
+
+        // Reset form validation state
+        const resetBtn = form.querySelector('button[type="reset"]');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function() {
+                setTimeout(() => {
+                    form.classList.remove('was-validated');
+                    form.querySelectorAll('.is-valid, .is-invalid').forEach(el => {
+                        el.classList.remove('is-valid', 'is-invalid');
+                    });
+                }, 10);
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

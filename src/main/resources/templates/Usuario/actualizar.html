@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} ?: 'Actualizar Usuario'">Actualizar Usuario</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px 15px 0 0;
+            margin: -2rem -2rem 2rem -2rem;
+        }
+
+        .usuario-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .info-badge {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            border-radius: 25px;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            display: inline-block;
+        }
+
+        .rol-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+        }
+        .rol-administrador { background-color: #dc3545; color: white; }
+        .rol-usuario { background-color: #28a745; color: white; }
+        .rol-moderador { background-color: #ffc107; color: black; }
+    </style>
+</head>
+
+<body>
+<!-- Navigation -->
+<div th:replace="fragments/header :: header"></div>
+
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="/" class="text-decoration-none">
+                    <i class="fas fa-home"></i> Inicio
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="/usuarios/listar" class="text-decoration-none">Usuarios</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                Actualizar Usuario
+            </li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="form-container">
+                <div class="form-header">
+                    <div class="text-center">
+                        <div class="usuario-avatar-large" th:text="${#strings.substring((usuario.nombre ?: 'US'), 0, 2).toUpperCase()}">
+                            US
+                        </div>
+                        <h2 class="mb-1">
+                            <i class="fas fa-user-edit me-2"></i>
+                            <span th:text="${titulo} ?: 'Actualizar Usuario'">Actualizar Usuario</span>
+                        </h2>
+                        <p class="mb-0 opacity-75">
+                            Modifique la información del usuario del sistema
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Usuario Info -->
+                <div class="alert alert-info" th:if="${usuario.id}">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <div>
+                            <strong>Usuario ID:</strong> <span th:text="${usuario.id}">1</span><br>
+                            <small class="text-muted">
+                                Editando información del usuario -
+                                <span th:class="'badge rol-' + ${usuario.rol.toLowerCase()}"
+                                      th:text="${usuario.rol}">Rol</span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Messages -->
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <span th:text="${error}">Error message</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Success Messages -->
+                <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${mensaje}">Success message</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Update Form -->
+                <form th:action="@{'/usuarios/actualizar/' + ${usuario.id}}"
+                      method="post"
+                      th:object="${usuario}"
+                      id="usuarioUpdateForm"
+                      novalidate>
+
+                    <!-- Hidden ID field -->
+                    <input type="hidden" th:field="*{id}">
+
+                    <!-- Basic Information -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input type="text"
+                                       class="form-control"
+                                       id="nombre"
+                                       th:field="*{nombre}"
+                                       placeholder="Nombre completo del usuario"
+                                       required
+                                       maxlength="100">
+                                <label for="nombre" class="required-field">
+                                    <i class="fas fa-user me-1"></i>Nombre del Usuario
+                                </label>
+                                <div th:if="${#fields.hasErrors('nombre')}" class="invalid-feedback d-block">
+                                    <span th:errors="*{nombre}">Nombre error</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input type="email"
+                                       class="form-control"
+                                       id="email"
+                                       th:field="*{email}"
+                                       placeholder="correo@ejemplo.com"
+                                       required
+                                       maxlength="100">
+                                <label for="email" class="required-field">
+                                    <i class="fas fa-envelope me-1"></i>Email del Usuario
+                                </label>
+                                <div th:if="${#fields.hasErrors('email')}" class="invalid-feedback d-block">
+                                    <span th:errors="*{email}">Email error</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="form-floating mb-3">
+                                <select class="form-control"
+                                        id="rol"
+                                        th:field="*{rol}"
+                                        required>
+                                    <option value="">Seleccione un rol...</option>
+                                    <option value="Administrador" th:selected="${usuario.rol == 'Administrador'}">Administrador - Acceso completo al sistema</option>
+                                    <option value="Usuario" th:selected="${usuario.rol == 'Usuario'}">Usuario - Acceso básico al sistema</option>
+                                    <option value="Moderador" th:selected="${usuario.rol == 'Moderador'}">Moderador - Acceso intermedio al sistema</option>
+                                </select>
+                                <label for="rol" class="required-field">
+                                    <i class="fas fa-user-tag me-1"></i>Rol del Usuario
+                                </label>
+                                <div th:if="${#fields.hasErrors('rol')}" class="invalid-feedback d-block">
+                                    <span th:errors="*{rol}">Rol error</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Password Notice -->
+                    <div class="alert alert-info">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-key me-2"></i>
+                            <div>
+                                <strong>Contraseña:</strong> La contraseña actual se mantiene sin cambios.<br>
+                                <small>Use el botón "Cambiar Contraseña" si desea modificarla.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <a href="/usuarios/listar" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Volver a la Lista
+                            </a>
+
+                            <button type="button"
+                                    class="btn btn-outline-info ms-2"
+                                    th:data-usuario-id="${usuario.id}"
+                                    onclick="verDetalleUsuario(this.dataset.usuarioId)">
+                                <i class="fas fa-eye me-2"></i>
+                                Ver Detalles
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-outline-warning ms-2"
+                                    th:data-usuario-id="${usuario.id}"
+                                    onclick="cambiarPassword(this.dataset.usuarioId)">
+                                <i class="fas fa-key me-2"></i>
+                                Cambiar Contraseña
+                            </button>
+                        </div>
+
+                        <div>
+                            <button type="reset" class="btn btn-outline-warning me-2">
+                                <i class="fas fa-undo me-2"></i>
+                                Restaurar
+                            </button>
+
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-save me-2"></i>
+                                Actualizar Usuario
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Additional Actions Card -->
+            <div class="card mt-4" th:if="${usuario.id}">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>Acciones Adicionales
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <a th:href="@{'/usuarios/ver/' + ${usuario.id}}"
+                               class="btn btn-outline-primary w-100">
+                                <i class="fas fa-file-alt me-2"></i>
+                                Ver Detalles
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a th:href="@{'/usuarios/cambiar-password/' + ${usuario.id}}"
+                               class="btn btn-outline-warning w-100">
+                                <i class="fas fa-key me-2"></i>
+                                Cambiar Contraseña
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="button"
+                                    class="btn btn-outline-info w-100"
+                                    th:data-usuario-id="${usuario.id}"
+                                    th:data-usuario-nombre="${usuario.nombre}"
+                                    th:data-usuario-rol="${usuario.rol}"
+                                    onclick="cambiarRol(this.dataset.usuarioId, this.dataset.usuarioNombre, this.dataset.usuarioRol)">
+                                <i class="fas fa-user-tag me-2"></i>
+                                Cambiar Rol
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="button"
+                                    class="btn btn-outline-danger w-100"
+                                    th:data-usuario-id="${usuario.id}"
+                                    th:data-usuario-nombre="${usuario.nombre}"
+                                    onclick="confirmarEliminacion(this.dataset.usuarioId, this.dataset.usuarioNombre)">
+                                <i class="fas fa-trash me-2"></i>
+                                Eliminar Usuario
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Role Change Modal -->
+<div class="modal fade" id="roleModal" tabindex="-1" aria-labelledby="roleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="roleModalLabel">
+                    <i class="fas fa-user-tag text-info me-2"></i>
+                    Cambiar Rol de Usuario
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <i class="fas fa-user-cog fa-2x text-info mb-2"></i>
+                    <h6>Usuario: <strong id="roleUsuarioNombreModal">Nombre del Usuario</strong></h6>
+                    <p class="text-muted small">Rol actual: <span id="roleActualModal" class="badge bg-secondary">Actual</span></p>
+                </div>
+                <form id="roleChangeForm" method="post">
+                    <div class="form-group">
+                        <label for="nuevoRol" class="form-label">Seleccione el nuevo rol:</label>
+                        <select class="form-select" id="nuevoRol" name="nuevoRol" required>
+                            <option value="">Seleccione un rol...</option>
+                            <option value="Administrador">Administrador</option>
+                            <option value="Usuario">Usuario</option>
+                            <option value="Moderador">Moderador</option>
+                        </select>
+                    </div>
+                    <div class="alert alert-warning mt-3">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <small>No se puede cambiar el rol del último administrador del sistema.</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-info" onclick="submitRoleChange()">
+                    <i class="fas fa-save me-2"></i>Cambiar Rol
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="fragments/footer :: footer"></div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Functions with proper parameter handling
+    function verDetalleUsuario(usuarioId) {
+        window.location.href = '/usuarios/ver/' + usuarioId;
+    }
+
+    function cambiarPassword(usuarioId) {
+        window.location.href = '/usuarios/cambiar-password/' + usuarioId;
+    }
+
+    function cambiarRol(usuarioId, usuarioNombre, usuarioRol) {
+        // Update modal content
+        document.getElementById('roleUsuarioNombreModal').textContent = usuarioNombre;
+        document.getElementById('roleActualModal').textContent = usuarioRol;
+        document.getElementById('roleActualModal').className = 'badge rol-' + usuarioRol.toLowerCase();
+
+        // Set form action
+        document.getElementById('roleChangeForm').action = '/usuarios/cambiar-rol/' + usuarioId;
+
+        // Reset select
+        document.getElementById('nuevoRol').value = '';
+
+        // Show modal
+        const modalElement = document.getElementById('roleModal');
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    }
+
+    function submitRoleChange() {
+        const form = document.getElementById('roleChangeForm');
+        const nuevoRol = document.getElementById('nuevoRol').value;
+
+        if (!nuevoRol) {
+            alert('Por favor seleccione un rol');
+            return;
+        }
+
+        form.submit();
+    }
+
+    function confirmarEliminacion(usuarioId, usuarioNombre) {
+        if (confirm(`¿Está seguro de eliminar el usuario "${usuarioNombre}"?`)) {
+            if (confirm('Esta acción no se puede deshacer y fallará si es el último administrador. ¿Continuar?')) {
+                window.location.href = `/usuarios/eliminar/${usuarioId}`;
+            }
+        }
+    }
+
+    // Form validation and enhancement
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('usuarioUpdateForm');
+        const nombreInput = document.getElementById('nombre');
+        const emailInput = document.getElementById('email');
+        const rolInput = document.getElementById('rol');
+
+        // Real-time validation
+        [nombreInput, emailInput, rolInput].forEach(input => {
+            if (input) {
+                input.addEventListener('blur', function() {
+                    validateField(this);
+                });
+
+                input.addEventListener('input', function() {
+                    if (this.classList.contains('is-invalid')) {
+                        validateField(this);
+                    }
+                });
+            }
+        });
+
+        function validateField(field) {
+            const isValid = field.checkValidity();
+            field.classList.toggle('is-valid', isValid && field.value.trim() !== '');
+            field.classList.toggle('is-invalid', !isValid);
+        }
+
+        // Validate email uniqueness (excluding current usuario)
+        if (emailInput) {
+            const originalEmail = emailInput.value.trim();
+            let validationTimeout;
+
+            emailInput.addEventListener('blur', function() {
+                const email = this.value.trim();
+
+                // Skip validation if email hasn't changed
+                if (email === originalEmail || email.length < 3 || !emailInput.checkValidity()) {
+                    return;
+                }
+
+                // Clear previous timeout
+                if (validationTimeout) {
+                    clearTimeout(validationTimeout);
+                }
+
+                // Validate after a short delay
+                validationTimeout = setTimeout(() => {
+                    fetch(`/usuarios/api/existe-email/${encodeURIComponent(email)}`)
+                        .then(response => response.json())
+                        .then(exists => {
+                            if (exists) {
+                                emailInput.setCustomValidity('Ya existe otro usuario con este email');
+                                emailInput.classList.add('is-invalid');
+
+                                // Show custom error message
+                                let feedback = emailInput.parentNode.querySelector('.invalid-feedback');
+                                if (feedback) {
+                                    feedback.textContent = 'Ya existe otro usuario con este email';
+                                }
+                            } else {
+                                emailInput.setCustomValidity('');
+                                emailInput.classList.remove('is-invalid');
+                                emailInput.classList.add('is-valid');
+                            }
+                        })
+                        .catch(error => {
+                            console.log('Error validating email:', error);
+                        });
+                }, 500);
+            });
+        }
+
+        // Validate nombre uniqueness (excluding current usuario)
+        if (nombreInput) {
+            const originalNombre = nombreInput.value.trim();
+            let validationTimeout;
+
+            nombreInput.addEventListener('blur', function() {
+                const nombre = this.value.trim();
+
+                // Skip validation if name hasn't changed
+                if (nombre === originalNombre || nombre.length < 2) {
+                    return;
+                }
+
+                // Clear previous timeout
+                if (validationTimeout) {
+                    clearTimeout(validationTimeout);
+                }
+
+                // Validate after a short delay
+                validationTimeout = setTimeout(() => {
+                    fetch(`/usuarios/api/existe-nombre/${encodeURIComponent(nombre)}`)
+                        .then(response => response.json())
+                        .then(exists => {
+                            if (exists) {
+                                nombreInput.setCustomValidity('Ya existe otro usuario con este nombre');
+                                nombreInput.classList.add('is-invalid');
+
+                                // Show custom error message
+                                let feedback = nombreInput.parentNode.querySelector('.invalid-feedback');
+                                if (feedback) {
+                                    feedback.textContent = 'Ya existe otro usuario con este nombre';
+                                }
+                            } else {
+                                nombreInput.setCustomValidity('');
+                                nombreInput.classList.remove('is-invalid');
+                                nombreInput.classList.add('is-valid');
+                            }
+                        })
+                        .catch(error => {
+                            console.log('Error validating nombre:', error);
+                        });
+                }, 500);
+            });
+        }
+
+        // Form submission validation
+        form.addEventListener('submit', function(e) {
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                // Focus on first invalid field
+                const firstInvalid = form.querySelector(':invalid');
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                }
+            }
+            form.classList.add('was-validated');
+        });
+
+        // Reset form validation state
+        const resetBtn = form.querySelector('button[type="reset"]');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function() {
+                setTimeout(() => {
+                    form.classList.remove('was-validated');
+                    form.querySelectorAll('.is-valid, .is-invalid').forEach(el => {
+                        el.classList.remove('is-valid', 'is-invalid');
+                    });
+                }, 10);
+            });
+        }
+    });
+</script>
+</body>
+</html>

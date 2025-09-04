@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} ?: 'Lista de Proveedores'">Lista de Proveedores</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+        }
+        .btn-action {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            margin: 0 0.125rem;
+            font-size: 0.875rem;
+        }
+        .proveedor-info {
+            display: flex;
+            align-items: center;
+        }
+        .proveedor-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-right: 1rem;
+        }
+        .proveedor-details {
+            flex-grow: 1;
+        }
+        .proveedor-name {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0;
+        }
+        .proveedor-celular {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-bottom: 0;
+        }
+        .search-card {
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+
+<body>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-info">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-store me-2"></i>Volver a Inicio
+        </a>
+    </div>
+</nav>
+
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">
+                    <i class="fas fa-truck me-2"></i>
+                    <span th:text="${titulo} ?: 'Lista de Proveedores'">Lista de Proveedores</span>
+                </h2>
+                <div class="d-flex gap-2">
+                    <a href="/proveedores/insertar" class="btn btn-success">
+                        <i class="fas fa-truck-loading me-2"></i>Nuevo Proveedor
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div th:if="${mensaje}"
+         th:class="'alert alert-dismissible fade show ' + (${tipoMensaje == 'error'} ? 'alert-danger' : (${tipoMensaje == 'warning'} ? 'alert-warning' : 'alert-success'))"
+         role="alert">
+        <span th:text="${mensaje}">Mensaje</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Search Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card search-card">
+                <div class="card-body">
+                    <h6 class="card-title mb-3">
+                        <i class="fas fa-search me-2"></i>Buscar Proveedores
+                    </h6>
+                    <form method="get" action="/proveedores/buscar">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <input type="text"
+                                       class="form-control"
+                                       name="nombre"
+                                       placeholder="Buscar por nombre..."
+                                       th:value="${nombre}">
+                            </div>
+                            <!-- Search Section
+                            <div class="col-md-3">
+                                <input type="text"
+                                       class="form-control"
+                                       name="celular"
+                                       placeholder="Buscar por celular..."
+                                       th:value="${celular}">
+                            </div>
+                            -->
+                            <div class="col-md-3">
+                                <input type="text"
+                                       class="form-control"
+                                       name="direccion"
+                                       placeholder="Buscar por dirección..."
+                                       th:value="${direccion}">
+                            </div>
+                            <div class="col-md-2">
+                                <div class="d-flex gap-1">
+                                    <button type="submit" class="btn btn-info btn-sm">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                    <a href="/proveedores/listar" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Proveedores Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-table me-2"></i>Proveedores Registrados
+                        <span class="badge bg-light text-dark ms-2" th:text="${proveedores?.size()} ?: 0">0</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div th:if="${proveedores == null or proveedores.isEmpty()}" class="text-center py-5">
+                        <i class="fas fa-truck fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No hay proveedores registrados</h5>
+                        <p class="text-muted mb-4">Comience agregando su primer proveedor al sistema</p>
+                        <a href="/proveedores/insertar" class="btn btn-success">
+                            <i class="fas fa-truck-loading me-2"></i>Crear Primer Proveedor
+                        </a>
+                    </div>
+
+                    <div th:if="${proveedores != null and not proveedores.isEmpty()}">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="proveedoresTable">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Proveedor</th>
+                                    <th>Dirección</th>
+                                    <th>Productos</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="proveedor : ${proveedores}">
+                                    <td>
+                                        <div class="proveedor-info">
+                                            <div class="proveedor-avatar" th:text="${#strings.substring(proveedor.nombre, 0, 2).toUpperCase()}">PR</div>
+                                            <div class="proveedor-details">
+                                                <p class="proveedor-name" th:text="${proveedor.nombre}">Nombre Proveedor</p>
+                                                <p class="proveedor-celular" th:text="'Celular: ' + ${proveedor.celular ?: 'No registrado'}">Celular: 123456789</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span th:text="${proveedor.direccion ?: 'No registrada'}">Dirección</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info" th:if="${proveedor.productos != null}" th:text="${proveedor.productos.size()} + ' productos'">0 productos</span>
+                                        <span class="badge bg-secondary" th:if="${proveedor.productos == null}">0 productos</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <!-- Ver productos
+                                            <a th:href="@{'/proveedores/productos/' + ${proveedor.id}}"
+                                               class="btn btn-sm btn-outline-info btn-action"
+                                               title="Ver productos del proveedor">
+                                                <i class="fas fa-boxes"></i>
+                                            </a>
+                                            -->
+                                            <!-- Ver detalles
+                                            <a th:href="@{'/proveedores/ver/' + ${proveedor.id}}"
+                                               class="btn btn-sm btn-outline-primary btn-action"
+                                               title="Ver detalles">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            -->
+                                            <!-- Editar -->
+                                            <a th:href="@{'/proveedores/actualizar/' + ${proveedor.id}}"
+                                               class="btn btn-sm btn-outline-warning btn-action"
+                                               title="Editar proveedor">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <!-- Eliminar -->
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger btn-action delete-btn"
+                                                    title="Eliminar proveedor"
+                                                    th:data-proveedor-id="${proveedor.id}"
+                                                    th:data-proveedor-nombre="${proveedor.nombre}"
+                                                    onclick="showDeleteModal(this)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                    Confirmar Eliminación
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <i class="fas fa-truck-moving fa-3x text-danger mb-3"></i>
+                    <h5>¿Está seguro que desea eliminar este proveedor?</h5>
+                    <p class="text-muted mb-3">
+                        Proveedor: <strong id="proveedorNombreModal">Nombre del Proveedor</strong>
+                    </p>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>¡Atención!</strong> Esta acción no se puede deshacer. Si el proveedor tiene productos asociados, no se podrá eliminar.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </button>
+                <a id="confirmDeleteBtn" href="#" class="btn btn-danger">
+                    <i class="fas fa-trash me-2"></i>Eliminar Proveedor
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // GLOBAL FUNCTION - Delete modal
+    function showDeleteModal(button) {
+        console.log('showDeleteModal called'); // Debug
+
+        // Get data from button
+        const proveedorId = button.getAttribute('data-proveedor-id');
+        const proveedorNombre = button.getAttribute('data-proveedor-nombre');
+
+        console.log('Proveedor ID:', proveedorId, 'Nombre:', proveedorNombre); // Debug
+
+        // Update modal content
+        document.getElementById('proveedorNombreModal').textContent = proveedorNombre;
+        document.getElementById('confirmDeleteBtn').href = '/proveedores/eliminar/' + proveedorId;
+
+        // Show modal
+        const modalElement = document.getElementById('deleteModal');
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+
+        console.log('Modal shown'); // Debug
+    }
+
+    // Alternative approach - Event delegation (backup)
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM loaded');
+
+        // Event delegation approach as backup
+        document.body.addEventListener('click', function(event) {
+            if (event.target.closest('.delete-btn')) {
+                console.log('Delete button clicked via event delegation');
+
+                const button = event.target.closest('.delete-btn');
+                const proveedorId = button.getAttribute('data-proveedor-id');
+                const proveedorNombre = button.getAttribute('data-proveedor-nombre');
+
+                // Update modal content
+                document.getElementById('proveedorNombreModal').textContent = proveedorNombre;
+                document.getElementById('confirmDeleteBtn').href = '/proveedores/eliminar/' + proveedorId;
+
+                // Show modal
+                const modalElement = document.getElementById('deleteModal');
+                const modal = new bootstrap.Modal(modalElement);
+                modal.show();
+            }
+        });
+    });
+
+    // Auto-dismiss alerts after 5 seconds
+    setTimeout(function() {
+        const alerts = document.querySelectorAll('.alert-dismissible');
+        alerts.forEach(function(alert) {
+            const alertInstance = bootstrap.Alert.getOrCreateInstance(alert);
+            if (alertInstance) {
+                alertInstance.close();
+            }
+        });
+    }, 5000);
+
+    // Test function - you can call this from browser console to test
+    function testModal() {
+        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        modal.show();
+    }
+</script>
+</body>
+</html>

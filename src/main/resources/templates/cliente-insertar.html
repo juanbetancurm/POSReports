@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/header :: head}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Cliente - Sistema de Inventario</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body style="background-color: #f8f9fa;">
+
+<!-- Header Navigation -->
+<nav th:replace="~{fragments/header :: header}"></nav>
+
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="text-success fw-bold mb-0">Formulario de Registro de Cliente</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Inicio</a></li>
+                            <li class="breadcrumb-item"><a href="/clientes/listar" class="text-decoration-none">Clientes</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Nuevo Cliente</li>
+                        </ol>
+                    </nav>
+                </div>
+                <a href="/clientes/listar" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Volver a la Lista
+                </a>
+            </div>
+
+            <!-- Error/Success Messages -->
+            <div th:if="${mensaje}" th:class="${'alert alert-' + (tipoMensaje == 'success' ? 'success' : (tipoMensaje == 'warning' ? 'warning' : 'danger')) + ' alert-dismissible fade show'}" role="alert">
+                <i th:class="${tipoMensaje == 'success' ? 'fas fa-check-circle' : (tipoMensaje == 'warning' ? 'fas fa-exclamation-triangle' : 'fas fa-times-circle')}" class="me-2"></i>
+                <span th:text="${mensaje}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Main Form Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-plus me-2"></i>Información del Cliente
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/clientes/insertar}" th:object="${cliente}" method="post" novalidate>
+
+                        <div class="row g-3">
+                            <!-- Nombre del Cliente -->
+                            <div class="col-md-6">
+                                <label for="nombre" class="form-label fw-bold">
+                                    <i class="fas fa-user me-1 text-success"></i>Nombre del Cliente *
+                                </label>
+                                <input type="text"
+                                       id="nombre"
+                                       th:field="*{nombre}"
+                                       class="form-control form-control-lg"
+                                       th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid' : ''"
+                                       placeholder="Ingrese el nombre completo"
+                                       required>
+                                <div th:if="${#fields.hasErrors('nombre')}" class="invalid-feedback">
+                                    <span th:errors="*{nombre}"></span>
+                                </div>
+                            </div>
+
+                            <!-- Cedula del Cliente -->
+                            <div class="col-md-6">
+                                <label for="cedula" class="form-label fw-bold">
+                                    <i class="fas fa-id-card me-1 text-success"></i>Cédula del Cliente *
+                                </label>
+                                <input type="text"
+                                       id="cedula"
+                                       th:field="*{cedula}"
+                                       class="form-control form-control-lg"
+                                       th:classappend="${#fields.hasErrors('cedula')} ? 'is-invalid' : ''"
+                                       placeholder="Ingrese la cédula"
+                                       pattern="[0-9]{8,15}"
+                                       required>
+                                <div th:if="${#fields.hasErrors('cedula')}" class="invalid-feedback">
+                                    <span th:errors="*{cedula}"></span>
+                                </div>
+                                <div class="form-text">
+                                    <small><i class="fas fa-info-circle text-muted me-1"></i>Solo números, entre 8 y 15 dígitos</small>
+                                </div>
+                            </div>
+
+                            <!-- Direccion del Cliente -->
+                            <div class="col-md-6">
+                                <label for="direccion" class="form-label fw-bold">
+                                    <i class="fas fa-map-marker-alt me-1 text-success"></i>Dirección del Cliente
+                                </label>
+                                <textarea id="direccion"
+                                          th:field="*{direccion}"
+                                          class="form-control"
+                                          th:classappend="${#fields.hasErrors('direccion')} ? 'is-invalid' : ''"
+                                          placeholder="Ingrese la dirección completa"
+                                          rows="3"></textarea>
+                                <div th:if="${#fields.hasErrors('direccion')}" class="invalid-feedback">
+                                    <span th:errors="*{direccion}"></span>
+                                </div>
+                            </div>
+
+                            <!-- Telefono del Cliente -->
+                            <div class="col-md-6">
+                                <label for="telefono" class="form-label fw-bold">
+                                    <i class="fas fa-phone me-1 text-success"></i>Teléfono del Cliente
+                                </label>
+                                <input type="tel"
+                                       id="telefono"
+                                       th:field="*{telefono}"
+                                       class="form-control form-control-lg"
+                                       th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid' : ''"
+                                       placeholder="Ingrese el número de teléfono"
+                                       pattern="[0-9+\-\s\(\)]{10,20}">
+                                <div th:if="${#fields.hasErrors('telefono')}" class="invalid-feedback">
+                                    <span th:errors="*{telefono}"></span>
+                                </div>
+                                <div class="form-text">
+                                    <small><i class="fas fa-info-circle text-muted me-1"></i>Formato: +57 300 123 4567 o 3001234567</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Required Fields Notice -->
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="alert alert-light border-start border-success border-3" role="alert">
+                                    <small class="text-muted">
+                                        <i class="fas fa-asterisk text-danger me-1" style="font-size: 8px;"></i>
+                                        Los campos marcados con asterisco (*) son obligatorios
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex gap-3 justify-content-center">
+                                    <button type="submit" class="btn btn-success btn-lg px-5">
+                                        <i class="fas fa-save me-2"></i>Guardar Cliente
+                                    </button>
+                                    <button type="reset" class="btn btn-outline-secondary btn-lg px-4">
+                                        <i class="fas fa-undo me-2"></i>Limpiar
+                                    </button>
+                                    <a href="/clientes/listar" class="btn btn-outline-dark btn-lg px-4">
+                                        <i class="fas fa-times me-2"></i>Cancelar
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card mt-4 border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">
+                        <i class="fas fa-lightbulb me-2"></i>Consejos para el registro
+                    </h6>
+                    <ul class="list-unstyled small text-muted mb-0">
+                        <li><i class="fas fa-check text-success me-2"></i>Verifique que la cédula sea correcta antes de guardar</li>
+                        <li><i class="fas fa-check text-success me-2"></i>La dirección completa ayuda en las entregas</li>
+                        <li><i class="fas fa-check text-success me-2"></i>El teléfono debe incluir código de área</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<!-- Form Validation Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Real-time validation feedback
+        const form = document.querySelector('form');
+        const inputs = form.querySelectorAll('input[required], textarea[required]');
+
+        inputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                validateField(this);
+            });
+
+            input.addEventListener('input', function() {
+                if (this.classList.contains('is-invalid')) {
+                    validateField(this);
+                }
+            });
+        });
+
+        function validateField(field) {
+            const isValid = field.checkValidity();
+            field.classList.toggle('is-valid', isValid && field.value.trim() !== '');
+            field.classList.toggle('is-invalid', !isValid);
+        }
+
+        // Format cedula input (only numbers)
+        const cedulaInput = document.getElementById('cedula');
+        cedulaInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // Format phone input
+        const telefonoInput = document.getElementById('telefono');
+        telefonoInput.addEventListener('input', function(e) {
+            // Allow numbers, spaces, parentheses, hyphens, and plus sign
+            this.value = this.value.replace(/[^0-9+\-\s\(\)]/g, '');
+        });
+
+        // Form submission validation
+        form.addEventListener('submit', function(e) {
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        });
+    });
+</script>
+
+</body>
+</html>

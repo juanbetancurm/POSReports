@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} ?: 'Actualizar Producto'">Actualizar Producto</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px 15px 0 0;
+            margin: -2rem -2rem 2rem -2rem;
+        }
+
+        .producto-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .info-card {
+            background: #e7f3ff;
+            border: 1px solid #b6d7ff;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .current-values {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-info">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-store me-2"></i>Volver a Inicio
+        </a>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="/static" class="text-decoration-none">
+                    <i class="fas fa-home"></i> Inicio
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="/productos/listar" class="text-decoration-none">Productos</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                Actualizar Producto
+            </li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="form-container">
+                <div class="form-header">
+                    <div class="text-center">
+                        <div class="producto-avatar-large" th:text="${#strings.substring((producto.nombre ?: 'PR'), 0, 2).toUpperCase()}">
+                            PR
+                        </div>
+                        <h2 class="mb-1">
+                            <i class="fas fa-edit me-2"></i>
+                            <span th:text="${titulo} ?: 'Actualizar Producto'">Actualizar Producto</span>
+                        </h2>
+                        <p class="mb-0 opacity-75">
+                            Modifique la información del producto
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Current Product Info -->
+                <div class="info-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-info-circle text-primary me-2 fa-lg"></i>
+                            <div>
+                                <h6 class="mb-0">Información Actual del Producto</h6>
+                                <small class="text-muted">ID: <span th:text="${producto.id}">1</span> |
+                                    Registrado: <span th:text="${#dates.format(producto.fecha, 'dd/MM/yyyy')}">06/03/2024</span>
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-3">
+                                <small class="text-muted">Estado Actual:</small>
+                                <p class="mb-0">
+                                    <span th:if="${producto.estado == 'Activo'}" class="badge bg-success">Activo</span>
+                                    <span th:if="${producto.estado == 'Inactivo'}" class="badge bg-secondary">Inactivo</span>
+                                </p>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted">Stock Actual:</small>
+                                <p class="mb-0 fw-bold" th:text="${producto.cantidad}">0</p>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted">Precio Actual:</small>
+                                <p class="mb-0 fw-bold" th:text="'$' + ${#numbers.formatDecimal(producto.valor, 1, 2)}">$0.00</p>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted">Valor en Stock:</small>
+                                <p class="mb-0 fw-bold" th:text="'$' + ${#numbers.formatDecimal(producto.valor * producto.cantidad, 1, 2)}">$0.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Messages -->
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <span th:text="${error}">Error message</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Success Messages -->
+                <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${mensaje}">Success message</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Update Form -->
+                <form th:action="@{'/productos/actualizar/' + ${producto.id}}"
+                      method="post"
+                      th:object="${producto}"
+                      id="productoUpdateForm"
+                      novalidate>
+
+                    <!-- Hidden ID field -->
+                    <input type="hidden" th:field="*{id}">
+
+                    <!-- Basic Information -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input type="text"
+                                       class="form-control"
+                                       id="nombre"
+                                       th:field="*{nombre}"
+                                       placeholder="Nombre del producto"
+                                       maxlength="100"
+                                       required>
+                                <label for="nombre" class="required-field">
+                                    <i class="fas fa-tag me-1"></i>Nombre del Producto
+                                </label>
+                                <div th:if="${#fields.hasErrors('nombre')}" class="invalid-feedback d-block">
+                                    <span th:errors="*{nombre}">Nombre error</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <select class="form-select"
+                                        id="proveedor"
+                                        th:field="*{proveedor}"
+                                        required>
+                                    <option value="">Seleccionar proveedor</option>
+                                    <option th:each="proveedor : ${proveedores}"
+                                            th:value="${proveedor.id}"
+                                            th:text="${proveedor.nombre}"
+                                            th:selected="${proveedor.id == producto.proveedor?.id}">
+                                        Proveedor
+                                    </option>
+                                </select>
+                                <label for="proveedor" class="required-field">
+                                    <i class="fas fa-truck me-1"></i>Proveedor
+                                </label>
+                                <div th:if="${#fields.hasErrors('proveedor')}" class="invalid-feedback d-block">
+                                    <span th:errors="*{proveedor}">Proveedor error</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input type="number"
+                                       class="form-control"
+                                       id="valor"
+                                       th:field="*{valor}"
+                                       placeholder="Precio"
+                                       step="0.01"
+                                       min="0.01"
+                                       max="999999999.99"
+                                       required>
+                                <label for="valor" class="required-field">
+                                    <i class="fas fa-dollar-sign me-1"></i>Precio Unitario
+                                </label>
+                                <div th:if="${#fields.hasErrors('valor')}" class="invalid-feedback d-block">
+                                    <span th:errors="*{valor}">Precio error</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input type="number"
+                                       class="form-control"
+                                       id="cantidad"
+                                       th:field="*{cantidad}"
+                                       placeholder="Stock"
+                                       min="0"
+                                       max="999999"
+                                       required>
+                                <label for="cantidad" class="required-field">
+                                    <i class="fas fa-boxes me-1"></i>Stock/Cantidad
+                                </label>
+                                <div th:if="${#fields.hasErrors('cantidad')}" class="invalid-feedback d-block">
+                                    <span th:errors="*{cantidad}">Stock error</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-floating mb-4">
+                        <textarea class="form-control"
+                                  id="descripcion"
+                                  th:field="*{descripcion}"
+                                  placeholder="Descripción del producto..."
+                                  maxlength="255"
+                                  style="height: 100px"></textarea>
+                        <label for="descripcion">
+                            <i class="fas fa-align-left me-1"></i>Descripción
+                        </label>
+                        <div th:if="${#fields.hasErrors('descripcion')}" class="invalid-feedback d-block">
+                            <span th:errors="*{descripcion}">Descripcion error</span>
+                        </div>
+                        <div class="form-text">
+                            <small><i class="fas fa-info-circle text-muted me-1"></i>Máximo 255 caracteres</small>
+                        </div>
+                    </div>
+
+                    <!-- Estado -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <select class="form-select"
+                                        id="estado"
+                                        th:field="*{estado}"
+                                        required>
+                                    <option value="Activo">Activo</option>
+                                    <option value="Inactivo">Inactivo</option>
+                                </select>
+                                <label for="estado">
+                                    <i class="fas fa-toggle-on me-1"></i>Estado del Producto
+                                </label>
+                                <div th:if="${#fields.hasErrors('estado')}" class="invalid-feedback d-block">
+                                    <span th:errors="*{estado}">Estado error</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <!-- Calculated Values -->
+                            <div class="current-values">
+                                <small class="text-muted">Valor Total en Stock:</small>
+                                <p class="mb-0 h5 text-info" id="valorTotal">$0.00</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <a href="/productos/listar" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Volver a la Lista
+                            </a>
+
+                            <a th:href="@{'/productos/ver/' + ${producto.id}}"
+                               class="btn btn-outline-info ms-2">
+                                <i class="fas fa-eye me-2"></i>
+                                Ver Detalles
+                            </a>
+
+                            <a th:href="@{'/productos/actualizar-stock/' + ${producto.id}}"
+                               class="btn btn-outline-warning ms-2">
+                                <i class="fas fa-boxes me-2"></i>
+                                Actualizar Solo Stock
+                            </a>
+                        </div>
+
+                        <div>
+                            <button type="reset" class="btn btn-outline-warning me-2">
+                                <i class="fas fa-undo me-2"></i>
+                                Restaurar
+                            </button>
+
+                            <button type="submit" class="btn btn-info">
+                                <i class="fas fa-save me-2"></i>
+                                Actualizar Producto
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Additional Actions Card -->
+            <div class="card mt-4 border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="text-muted mb-3">
+                        <i class="fas fa-cogs me-2"></i>Acciones Adicionales
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="d-grid">
+                                <button type="button"
+                                        th:if="${producto.estado == 'Activo'}"
+                                        class="btn btn-outline-secondary btn-sm"
+                                        th:data-producto-id="${producto.id}"
+                                        onclick="toggleEstado(this.dataset.productoId, 'Inactivo')">
+                                    <i class="fas fa-pause me-2"></i>Desactivar Producto
+                                </button>
+                                <button type="button"
+                                        th:if="${producto.estado == 'Inactivo'}"
+                                        class="btn btn-outline-success btn-sm"
+                                        th:data-producto-id="${producto.id}"
+                                        onclick="toggleEstado(this.dataset.productoId, 'Activo')">
+                                    <i class="fas fa-play me-2"></i>Activar Producto
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-grid">
+                                <button type="button"
+                                        class="btn btn-outline-danger btn-sm"
+                                        th:data-producto-id="${producto.id}"
+                                        th:data-producto-nombre="${producto.nombre}"
+                                        onclick="confirmarEliminacion(this.dataset.productoId, this.dataset.productoNombre)">
+                                    <i class="fas fa-trash me-2"></i>Eliminar Producto
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-grid">
+                                <a th:href="@{'/productos/listar'}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-list me-2"></i>Ver Todos los Productos
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const valorInput = document.getElementById('valor');
+        const cantidadInput = document.getElementById('cantidad');
+        const valorTotalDisplay = document.getElementById('valorTotal');
+        const descripcionInput = document.getElementById('descripcion');
+
+        // Calculate total value
+        function calculateTotalValue() {
+            const valor = parseFloat(valorInput.value) || 0;
+            const cantidad = parseInt(cantidadInput.value) || 0;
+            const total = valor * cantidad;
+
+            valorTotalDisplay.textContent = '$' + total.toLocaleString('es-CO', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // Update total value when price or quantity changes
+        valorInput.addEventListener('input', calculateTotalValue);
+        cantidadInput.addEventListener('input', calculateTotalValue);
+
+        // Format price input
+        valorInput.addEventListener('blur', function() {
+            if (this.value) {
+                const value = parseFloat(this.value);
+                if (!isNaN(value)) {
+                    this.value = value.toFixed(2);
+                    calculateTotalValue();
+                }
+            }
+        });
+
+        // Character count for descripcion
+        if (descripcionInput) {
+            descripcionInput.addEventListener('input', function() {
+                const remaining = 255 - this.value.length;
+                let helpText = this.parentNode.querySelector('.form-text small');
+                if (helpText) {
+                    if (remaining < 50) {
+                        helpText.innerHTML = `<i class="fas fa-exclamation-triangle text-warning me-1"></i>Caracteres restantes: ${remaining}`;
+                    } else {
+                        helpText.innerHTML = '<i class="fas fa-info-circle text-muted me-1"></i>Máximo 255 caracteres';
+                    }
+                }
+            });
+        }
+
+        // Form validation
+        const form = document.getElementById('productoUpdateForm');
+        form.addEventListener('submit', function(e) {
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        });
+
+        // Initial calculation
+        calculateTotalValue();
+    });
+
+    // Toggle product state
+    function toggleEstado(productoId, nuevoEstado) {
+        const accion = nuevoEstado === 'Activo' ? 'activar' : 'desactivar';
+        if (confirm(`¿Está seguro de ${accion} este producto?`)) {
+            const url = nuevoEstado === 'Activo' ?
+                `/productos/activar/${productoId}` :
+                `/productos/eliminar/${productoId}`;
+            window.location.href = url;
+        }
+    }
+
+    // Confirm deletion
+    function confirmarEliminacion(productoId, productoNombre) {
+        if (confirm(`¿Está seguro de eliminar el producto "${productoNombre}"?`)) {
+            if (confirm('Esta acción no se puede deshacer si el producto no está en uso. ¿Continuar?')) {
+                window.location.href = `/productos/eliminar/${productoId}`;
+            }
+        }
+    }
+</script>
+</body>
+</html>

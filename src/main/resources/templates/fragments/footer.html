@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<footer th:fragment="footer" class="bg-dark text-light py-4 mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <h5><i class="fas fa-box me-2"></i>Sistema de Inventario</h5>
+                <p class="text-muted mb-2">
+                    Sistema completo de gestión de inventarios, proveedores, clientes y facturación.
+                </p>
+                <div class="small text-muted">
+                    <i class="fas fa-code me-1"></i>
+                    Desarrollado con Spring Boot & Thymeleaf
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <h6>Enlaces Rápidos</h6>
+                <ul class="list-unstyled">
+                    <li><a href="/" class="text-muted text-decoration-none">
+                        <i class="fas fa-chevron-right me-1"></i>Dashboard
+                    </a></li>
+                    <li><a href="/productos/listar" class="text-muted text-decoration-none">
+                        <i class="fas fa-chevron-right me-1"></i>Productos
+                    </a></li>
+                    <li><a href="/facturas/listar" class="text-muted text-decoration-none">
+                        <i class="fas fa-chevron-right me-1"></i>Facturas
+                    </a></li>
+                    <li><a href="/clientes/listar" class="text-muted text-decoration-none">
+                        <i class="fas fa-chevron-right me-1"></i>Clientes
+                    </a></li>
+                </ul>
+            </div>
+
+            <div class="col-md-3">
+                <h6>Información del Sistema</h6>
+                <ul class="list-unstyled small text-muted">
+                    <li><i class="fas fa-server me-1"></i>Version: 1.0.0</li>
+                    <li><i class="fas fa-calendar me-1"></i><span id="currentYear">2025</span></li>
+                    <li><i class="fas fa-clock me-1"></i><span id="currentTime">--:--</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <p class="text-muted small mb-0">
+                    © <span id="copyrightYear">2025</span> Sistema de Inventario.
+                    Todos los derechos reservados.
+                </p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <div class="small text-muted">
+                    <i class="fas fa-shield-alt me-1"></i>
+                    Conexión segura
+                    <span class="ms-3">
+                        <i class="fas fa-users me-1"></i>
+                        <span id="activeUsers">1</span> usuario activo
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- JavaScript fragment for footer functionality -->
+<script th:fragment="footerScripts">
+    // Update current time
+    function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('es-ES', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+        const timeElement = document.getElementById('currentTime');
+        if (timeElement) {
+            timeElement.textContent = timeString;
+        }
+    }
+
+    // Update copyright year
+    function updateYear() {
+        const currentYear = new Date().getFullYear();
+        const yearElements = document.querySelectorAll('#currentYear, #copyrightYear');
+
+        yearElements.forEach(element => {
+            if (element) {
+                element.textContent = currentYear;
+            }
+        });
+    }
+
+    // Initialize footer
+    document.addEventListener('DOMContentLoaded', function() {
+        updateTime();
+        updateYear();
+
+        // Update time every minute
+        setInterval(updateTime, 60000);
+    });
+
+    // Smooth scroll for footer links
+    document.addEventListener('DOMContentLoaded', function() {
+        const footerLinks = document.querySelectorAll('footer a[href^="/"]');
+
+        footerLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                // Add loading effect
+                const icon = this.querySelector('i');
+                if (icon) {
+                    const originalClass = icon.className;
+                    icon.className = 'fas fa-spinner fa-spin me-1';
+
+                    setTimeout(() => {
+                        icon.className = originalClass;
+                    }, 1000);
+                }
+            });
+        });
+    });
+</script>
+
+<style th:fragment="footerStyles">
+    footer {
+        margin-top: auto;
+    }
+
+    footer a:hover {
+        color: #ffffff !important;
+        transform: translateX(3px);
+        transition: all 0.3s ease;
+    }
+
+    footer .list-unstyled li {
+        margin-bottom: 0.25rem;
+    }
+
+    footer hr {
+        border-color: #495057;
+    }
+
+    #currentTime {
+        font-family: 'Courier New', monospace;
+        font-weight: bold;
+        color: #28a745;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        footer .text-md-end {
+            text-align: left !important;
+            margin-top: 1rem;
+        }
+
+        footer .col-md-3,
+        footer .col-md-6 {
+            margin-bottom: 1rem;
+        }
+    }
+</style>
+</html>

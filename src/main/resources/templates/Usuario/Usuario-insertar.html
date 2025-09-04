@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/header :: head}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Usuario - Sistema de Inventario</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body style="background-color: #f8f9fa;">
+
+<!-- Header Navigation -->
+<nav th:replace="~{fragments/header :: header}"></nav>
+
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="text-danger fw-bold mb-0">Formulario de Registro de Usuario</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="/static" class="text-decoration-none">Inicio</a></li>
+                            <li class="breadcrumb-item"><a href="/usuarios/listar" class="text-decoration-none">Usuarios</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Nuevo Usuario</li>
+                        </ol>
+                    </nav>
+                </div>
+                <a href="/usuarios/listar" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Volver a la Lista
+                </a>
+            </div>
+
+            <!-- Error/Success Messages -->
+            <div th:if="${mensaje}" th:class="${'alert alert-' + (tipoMensaje == 'success' ? 'success' : (tipoMensaje == 'warning' ? 'warning' : 'danger')) + ' alert-dismissible fade show'}" role="alert">
+                <i th:class="${tipoMensaje == 'success' ? 'fas fa-check-circle' : (tipoMensaje == 'warning' ? 'fas fa-exclamation-triangle' : 'fas fa-times-circle')}" class="me-2"></i>
+                <span th:text="${mensaje}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Main Form Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-plus me-2"></i>Información del Usuario
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/usuarios/insertar}" th:object="${usuario}" method="post" novalidate>
+
+                        <div class="row g-3">
+                            <!-- Nombre del Usuario -->
+                            <div class="col-md-6">
+                                <label for="nombre" class="form-label fw-bold">
+                                    <i class="fas fa-user me-1 text-danger"></i>Nombre del Usuario *
+                                </label>
+                                <input type="text"
+                                       id="nombre"
+                                       th:field="*{nombre}"
+                                       class="form-control form-control-lg"
+                                       th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid' : ''"
+                                       placeholder="Ingrese el nombre completo del usuario"
+                                       required
+                                       maxlength="100">
+                                <div th:if="${#fields.hasErrors('nombre')}" class="invalid-feedback">
+                                    <span th:errors="*{nombre}"></span>
+                                </div>
+                                <div class="form-text">
+                                    <small><i class="fas fa-info-circle text-muted me-1"></i>Nombre único del usuario (máximo 100 caracteres)</small>
+                                </div>
+                            </div>
+
+                            <!-- Email del Usuario -->
+                            <div class="col-md-6">
+                                <label for="email" class="form-label fw-bold">
+                                    <i class="fas fa-envelope me-1 text-danger"></i>Email del Usuario *
+                                </label>
+                                <input type="email"
+                                       id="email"
+                                       th:field="*{email}"
+                                       class="form-control form-control-lg"
+                                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
+                                       placeholder="Ingrese el email del usuario"
+                                       required
+                                       maxlength="100">
+                                <div th:if="${#fields.hasErrors('email')}" class="invalid-feedback">
+                                    <span th:errors="*{email}"></span>
+                                </div>
+                                <div class="form-text">
+                                    <small><i class="fas fa-info-circle text-muted me-1"></i>Email único para acceso al sistema</small>
+                                </div>
+                            </div>
+
+                            <!-- Contraseña del Usuario -->
+                            <div class="col-md-6">
+                                <label for="password" class="form-label fw-bold">
+                                    <i class="fas fa-lock me-1 text-danger"></i>Contraseña *
+                                </label>
+                                <div class="input-group">
+                                    <input type="password"
+                                           id="password"
+                                           th:field="*{password}"
+                                           class="form-control form-control-lg"
+                                           th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''"
+                                           placeholder="Ingrese la contraseña"
+                                           required
+                                           minlength="6"
+                                           maxlength="255">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('password')">
+                                        <i class="fas fa-eye" id="passwordToggle"></i>
+                                    </button>
+                                    <div th:if="${#fields.hasErrors('password')}" class="invalid-feedback">
+                                        <span th:errors="*{password}"></span>
+                                    </div>
+                                </div>
+                                <div class="form-text">
+                                    <small><i class="fas fa-info-circle text-muted me-1"></i>Mínimo 6 caracteres</small>
+                                </div>
+                            </div>
+
+                            <!-- Confirmar Contraseña -->
+                            <div class="col-md-6">
+                                <label for="confirmarPassword" class="form-label fw-bold">
+                                    <i class="fas fa-lock me-1 text-danger"></i>Confirmar Contraseña *
+                                </label>
+                                <div class="input-group">
+                                    <input type="password"
+                                           id="confirmarPassword"
+                                           class="form-control form-control-lg"
+                                           placeholder="Confirme la contraseña"
+                                           required
+                                           minlength="6"
+                                           maxlength="255">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirmarPassword')">
+                                        <i class="fas fa-eye" id="confirmarPasswordToggle"></i>
+                                    </button>
+                                    <div class="invalid-feedback" id="confirmarPasswordFeedback"></div>
+                                </div>
+                                <div class="form-text">
+                                    <small><i class="fas fa-info-circle text-muted me-1"></i>Debe coincidir con la contraseña anterior</small>
+                                </div>
+                            </div>
+
+                            <!-- Rol del Usuario -->
+                            <div class="col-md-12">
+                                <label for="rol" class="form-label fw-bold">
+                                    <i class="fas fa-user-tag me-1 text-danger"></i>Rol del Usuario *
+                                </label>
+                                <select id="rol"
+                                        th:field="*{rol}"
+                                        class="form-select form-select-lg"
+                                        th:classappend="${#fields.hasErrors('rol')} ? 'is-invalid' : ''"
+                                        required>
+                                    <option value="">Seleccione un rol...</option>
+                                    <option value="Administrador">Administrador - Acceso completo al sistema</option>
+                                    <option value="Usuario">Usuario - Acceso básico al sistema</option>
+                                    <option value="Moderador">Moderador - Acceso intermedio al sistema</option>
+                                </select>
+                                <div th:if="${#fields.hasErrors('rol')}" class="invalid-feedback">
+                                    <span th:errors="*{rol}"></span>
+                                </div>
+                                <div class="form-text">
+                                    <small><i class="fas fa-info-circle text-muted me-1"></i>Seleccione el nivel de acceso para el usuario</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Role Information Card -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card bg-light">
+                                    <div class="card-body p-3">
+                                        <h6 class="text-muted mb-2">
+                                            <i class="fas fa-info-circle me-2"></i>Información sobre los roles
+                                        </h6>
+                                        <div class="row text-center">
+                                            <div class="col-md-4">
+                                                <span class="badge bg-danger mb-1 d-block">Administrador</span>
+                                                <small class="text-muted">Control total del sistema</small>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <span class="badge bg-warning text-dark mb-1 d-block">Moderador</span>
+                                                <small class="text-muted">Gestión de contenido</small>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <span class="badge bg-success mb-1 d-block">Usuario</span>
+                                                <small class="text-muted">Acceso básico</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Required Fields Notice -->
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="alert alert-light border-start border-danger border-3" role="alert">
+                                    <small class="text-muted">
+                                        <i class="fas fa-asterisk text-danger me-1" style="font-size: 8px;"></i>
+                                        Los campos marcados con asterisco (*) son obligatorios
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex gap-3 justify-content-center">
+                                    <button type="submit" class="btn btn-danger btn-lg px-5">
+                                        <i class="fas fa-save me-2"></i>Guardar Usuario
+                                    </button>
+                                    <button type="reset" class="btn btn-outline-secondary btn-lg px-4">
+                                        <i class="fas fa-undo me-2"></i>Limpiar
+                                    </button>
+                                    <a href="/usuarios/listar" class="btn btn-outline-dark btn-lg px-4">
+                                        <i class="fas fa-times me-2"></i>Cancelar
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card mt-4 border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">
+                        <i class="fas fa-lightbulb me-2"></i>Consejos para el registro
+                    </h6>
+                    <ul class="list-unstyled small text-muted mb-0">
+                        <li><i class="fas fa-check text-danger me-2"></i>Asegúrese de que el nombre y email sean únicos en el sistema</li>
+                        <li><i class="fas fa-check text-danger me-2"></i>Use una contraseña segura de al menos 6 caracteres</li>
+                        <li><i class="fas fa-check text-danger me-2"></i>Seleccione cuidadosamente el rol según los permisos requeridos</li>
+                        <li><i class="fas fa-check text-danger me-2"></i>Los administradores tienen acceso completo al sistema</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<!-- Form Validation Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Real-time validation feedback
+        const form = document.querySelector('form');
+        const inputs = form.querySelectorAll('input[required], select[required]');
+
+        inputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                validateField(this);
+            });
+
+            input.addEventListener('input', function() {
+                if (this.classList.contains('is-invalid')) {
+                    validateField(this);
+                }
+            });
+        });
+
+        function validateField(field) {
+            const isValid = field.checkValidity();
+            field.classList.toggle('is-valid', isValid && field.value.trim() !== '');
+            field.classList.toggle('is-invalid', !isValid);
+        }
+
+        // Password confirmation validation
+        const passwordInput = document.getElementById('password');
+        const confirmarPasswordInput = document.getElementById('confirmarPassword');
+        const confirmarPasswordFeedback = document.getElementById('confirmarPasswordFeedback');
+
+        function validatePasswordConfirmation() {
+            const password = passwordInput.value;
+            const confirmarPassword = confirmarPasswordInput.value;
+
+            if (confirmarPassword.length > 0) {
+                if (password === confirmarPassword) {
+                    confirmarPasswordInput.classList.remove('is-invalid');
+                    confirmarPasswordInput.classList.add('is-valid');
+                    confirmarPasswordInput.setCustomValidity('');
+                    confirmarPasswordFeedback.textContent = '';
+                } else {
+                    confirmarPasswordInput.classList.remove('is-valid');
+                    confirmarPasswordInput.classList.add('is-invalid');
+                    confirmarPasswordInput.setCustomValidity('Las contraseñas no coinciden');
+                    confirmarPasswordFeedback.textContent = 'Las contraseñas no coinciden';
+                }
+            }
+        }
+
+        passwordInput.addEventListener('input', validatePasswordConfirmation);
+        confirmarPasswordInput.addEventListener('input', validatePasswordConfirmation);
+
+        // Validate email uniqueness on blur
+        const emailInput = document.getElementById('email');
+        if (emailInput) {
+            let validationTimeout;
+
+            emailInput.addEventListener('blur', function() {
+                const email = this.value.trim();
+
+                if (email.length >= 3 && emailInput.checkValidity()) {
+                    // Clear previous timeout
+                    if (validationTimeout) {
+                        clearTimeout(validationTimeout);
+                    }
+
+                    // Validate after a short delay to avoid excessive requests
+                    validationTimeout = setTimeout(() => {
+                        fetch(`/usuarios/api/existe-email/${encodeURIComponent(email)}`)
+                            .then(response => response.json())
+                            .then(exists => {
+                                if (exists) {
+                                    emailInput.setCustomValidity('Ya existe un usuario con este email');
+                                    emailInput.classList.add('is-invalid');
+
+                                    // Show custom error message
+                                    let feedback = emailInput.parentNode.querySelector('.invalid-feedback');
+                                    if (feedback) {
+                                        feedback.textContent = 'Ya existe un usuario con este email';
+                                    }
+                                } else {
+                                    emailInput.setCustomValidity('');
+                                    emailInput.classList.remove('is-invalid');
+                                    emailInput.classList.add('is-valid');
+                                }
+                            })
+                            .catch(error => {
+                                console.log('Error validating email:', error);
+                                // Don't show error to user, just log it
+                            });
+                    }, 500);
+                }
+            });
+        }
+
+        // Validate nombre uniqueness on blur
+        const nombreInput = document.getElementById('nombre');
+        if (nombreInput) {
+            let validationTimeout;
+
+            nombreInput.addEventListener('blur', function() {
+                const nombre = this.value.trim();
+
+                if (nombre.length >= 2) {
+                    // Clear previous timeout
+                    if (validationTimeout) {
+                        clearTimeout(validationTimeout);
+                    }
+
+                    // Validate after a short delay to avoid excessive requests
+                    validationTimeout = setTimeout(() => {
+                        fetch(`/usuarios/api/existe-nombre/${encodeURIComponent(nombre)}`)
+                            .then(response => response.json())
+                            .then(exists => {
+                                if (exists) {
+                                    nombreInput.setCustomValidity('Ya existe un usuario con este nombre');
+                                    nombreInput.classList.add('is-invalid');
+
+                                    // Show custom error message
+                                    let feedback = nombreInput.parentNode.querySelector('.invalid-feedback');
+                                    if (feedback) {
+                                        feedback.textContent = 'Ya existe un usuario con este nombre';
+                                    }
+                                } else {
+                                    nombreInput.setCustomValidity('');
+                                    nombreInput.classList.remove('is-invalid');
+                                    nombreInput.classList.add('is-valid');
+                                }
+                            })
+                            .catch(error => {
+                                console.log('Error validating nombre:', error);
+                                // Don't show error to user, just log it
+                            });
+                    }, 500);
+                }
+            });
+        }
+
+        // Form submission validation
+        form.addEventListener('submit', function(e) {
+            // Validate password confirmation before submitting
+            validatePasswordConfirmation();
+
+            if (!form.checkValidity() || !confirmarPasswordInput.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                // Focus on first invalid field
+                const firstInvalid = form.querySelector(':invalid');
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                }
+            }
+            form.classList.add('was-validated');
+        });
+
+        // Reset form validation state
+        const resetBtn = form.querySelector('button[type="reset"]');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function() {
+                setTimeout(() => {
+                    form.classList.remove('was-validated');
+                    form.querySelectorAll('.is-valid, .is-invalid').forEach(el => {
+                        el.classList.remove('is-valid', 'is-invalid');
+                    });
+                    confirmarPasswordInput.setCustomValidity('');
+                    confirmarPasswordFeedback.textContent = '';
+                }, 10);
+            });
+        }
+    });
+
+    // Toggle password visibility
+    function togglePassword(fieldId) {
+        const field = document.getElementById(fieldId);
+        const toggle = document.getElementById(fieldId + 'Toggle');
+
+        if (field.type === 'password') {
+            field.type = 'text';
+            toggle.classList.remove('fa-eye');
+            toggle.classList.add('fa-eye-slash');
+        } else {
+            field.type = 'password';
+            toggle.classList.remove('fa-eye-slash');
+            toggle.classList.add('fa-eye');
+        }
+    }
+</script>
+
+</body>
+</html>

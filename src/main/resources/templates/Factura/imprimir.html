@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo != null ? titulo : 'Factura de Venta'}">Factura de Venta</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        /* Screen Styles */
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .print-container {
+            background: white;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .invoice-header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            position: relative;
+        }
+
+        .company-logo {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #2c3e50;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .invoice-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .invoice-number {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+
+        .invoice-body {
+            padding: 30px;
+        }
+
+        .client-info-card {
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-section {
+            margin-bottom: 25px;
+        }
+
+        .info-title {
+            font-weight: 600;
+            color: #495057;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 5px;
+        }
+
+        .products-table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .products-table th {
+            background: #343a40;
+            color: white;
+            padding: 15px 12px;
+            font-weight: 600;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        .products-table td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+            vertical-align: middle;
+        }
+
+        .products-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .products-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .totals-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            border: 2px solid #28a745;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 1.1rem;
+        }
+
+        .total-row.final {
+            border-top: 2px solid #28a745;
+            padding-top: 15px;
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: #28a745;
+        }
+
+        .invoice-footer {
+            background: #343a40;
+            color: white;
+            padding: 25px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .footer-section {
+            margin-bottom: 15px;
+        }
+
+        .footer-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #ffc107;
+        }
+
+        .print-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+        }
+
+        .print-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .print-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .close-btn {
+            background: #6c757d;
+            color: white;
+        }
+
+        .close-btn:hover {
+            background: #545b62;
+        }
+
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 6rem;
+            color: rgba(0,0,0,0.05);
+            font-weight: bold;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Print Styles */
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body {
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                font-size: 11pt !important;
+                line-height: 1.4 !important;
+            }
+
+            .print-container {
+                max-width: none !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                page-break-inside: avoid;
+            }
+
+            .print-controls {
+                display: none !important;
+            }
+
+            .invoice-header {
+                background: #2c3e50 !important;
+                color: white !important;
+                padding: 20pt !important;
+                -webkit-print-color-adjust: exact !important;
+            }
+
+            .invoice-title {
+                font-size: 20pt !important;
+            }
+
+            .invoice-number {
+                font-size: 12pt !important;
+            }
+
+            .invoice-body {
+                padding: 15pt !important;
+            }
+
+            .products-table th {
+                background: #343a40 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact !important;
+                font-size: 10pt !important;
+                padding: 8pt !important;
+            }
+
+            .products-table td {
+                font-size: 10pt !important;
+                padding: 6pt !important;
+            }
+
+            .products-table tbody tr:nth-child(even) {
+                background-color: #f8f9fa !important;
+                -webkit-print-color-adjust: exact !important;
+            }
+
+            .totals-section {
+                background: #f8f9fa !important;
+                border: 1pt solid #28a745 !important;
+                padding: 15pt !important;
+                -webkit-print-color-adjust: exact !important;
+            }
+
+            .total-row.final {
+                border-top: 1pt solid #28a745 !important;
+                color: #28a745 !important;
+                font-size: 12pt !important;
+            }
+
+            .invoice-footer {
+                background: #343a40 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact !important;
+                padding: 15pt !important;
+                font-size: 9pt !important;
+            }
+
+            .footer-title {
+                color: #ffc107 !important;
+                -webkit-print-color-adjust: exact !important;
+            }
+
+            .client-info-card {
+                background: #f8f9fa !important;
+                border-left: 2pt solid #007bff !important;
+                -webkit-print-color-adjust: exact !important;
+            }
+
+            .watermark {
+                display: none !important;
+            }
+
+            /* Prevent page breaks */
+            .info-section,
+            .totals-section {
+                page-break-inside: avoid;
+            }
+
+            .products-table {
+                page-break-inside: auto;
+            }
+
+            .products-table tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+
+            .products-table thead {
+                display: table-header-group;
+            }
+
+            .products-table tfoot {
+                display: table-footer-group;
+            }
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .print-container {
+                margin: 10px;
+                border-radius: 0;
+            }
+
+            .invoice-header {
+                padding: 20px;
+            }
+
+            .invoice-title {
+                font-size: 1.8rem;
+            }
+
+            .invoice-body {
+                padding: 20px;
+            }
+
+            .print-controls {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-bottom: 20px;
+                text-align: center;
+            }
+
+            .products-table {
+                font-size: 0.9rem;
+            }
+
+            .products-table th,
+            .products-table td {
+                padding: 8px 4px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<!-- Print Controls (hidden in print) -->
+<div class="print-controls">
+    <button type="button" class="print-btn" onclick="window.print()">
+        <i class="fas fa-print me-2"></i>Imprimir / PDF
+    </button>
+    <button type="button" class="print-btn close-btn" onclick="closeWindow()">
+        <i class="fas fa-times me-2"></i>Cerrar
+    </button>
+</div>
+
+<!-- Invoice Container -->
+<div class="print-container">
+    <!-- Watermark -->
+    <div class="watermark">ORIGINAL</div>
+
+    <!-- Invoice Header -->
+    <div class="invoice-header">
+        <div class="row align-items-center">
+            <div class="col-md-3">
+                <div class="company-logo">
+                    <i class="fas fa-store"></i>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h1 class="invoice-title" th:text="${empresaInfo?.nombre != null ? empresaInfo.nombre : 'Tu Empresa S.A.S'}">Rock & Burger S.A.S</h1>
+                <div class="invoice-number" th:text="${numeroFactura != null ? numeroFactura : 'FAC-000001'}">FAC-000001</div>
+            </div>
+            <div class="col-md-3 text-end">
+                <div style="font-size: 1.1rem; opacity: 0.9;">
+                    <div><strong>Fecha:</strong> <span th:text="${#temporals.format(factura.fecha, 'dd/MM/yyyy')}">06/03/2024</span></div>
+                    <div><strong>Impreso:</strong> <span th:text="${fechaImpresion != null ? fechaImpresion : #temporals.formatNow('dd/MM/yyyy HH:mm')}">06/03/2024 10:30</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Body -->
+    <div class="invoice-body">
+        <!-- Company and Client Information -->
+        <div class="row">
+            <!-- Company Info -->
+            <div class="col-md-6">
+                <div class="info-section">
+                    <h5 class="info-title">
+                        <i class="fas fa-building me-2"></i>Información de la Empresa
+                    </h5>
+                    <div>
+                        <strong th:text="${empresaInfo?.nombre != null ? empresaInfo.nombre : 'Tu Empresa S.A.S'}">Tu Empresa S.A.S</strong><br>
+                        <span th:text="'NIT: ' + ${empresaInfo?.nit != null ? empresaInfo.nit : '900.123.456-7'}">NIT: 900.123.456-7</span><br>
+                        <span th:text="${empresaInfo?.direccion != null ? empresaInfo.direccion : 'Calle 123 #45-67, Medellín, Colombia'}">Calle 123 #45-67, Medellín, Colombia</span><br>
+                        <span th:text="'Tel: ' + ${empresaInfo?.telefono != null ? empresaInfo.telefono : '+57 (4) 123-4567'}">Tel: +57 (4) 123-4567</span><br>
+                        <span th:text="${empresaInfo?.email != null ? empresaInfo.email : 'info@tuempresa.com'}">info@tuempresa.com</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Client Info -->
+            <div class="col-md-6">
+                <div class="client-info-card">
+                    <h5 class="info-title">
+                        <i class="fas fa-user me-2"></i>Datos del Cliente
+                    </h5>
+                    <div>
+                        <strong th:text="${factura.cliente?.nombre != null ? factura.cliente.nombre : 'Cliente'}">Cliente</strong><br>
+                        <span th:text="'Cédula: ' + ${factura.cliente?.cedula != null ? factura.cliente.cedula : 'N/A'}">Cédula: 1234567890</span><br>
+                        <span th:if="${factura.cliente?.direccion != null and !#strings.isEmpty(factura.cliente.direccion)}" th:text="${factura.cliente.direccion}">Dirección</span><br>
+                        <span th:if="${factura.cliente?.telefono != null and !#strings.isEmpty(factura.cliente.telefono)}" th:text="'Tel: ' + ${factura.cliente.telefono}">Teléfono</span><br>
+                        <span th:if="${factura.cliente?.email != null and !#strings.isEmpty(factura.cliente.email)}" th:text="${factura.cliente.email}">email@cliente.com</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Table -->
+        <div class="info-section">
+            <h5 class="info-title">
+                <i class="fas fa-shopping-cart me-2"></i>Detalle de Productos/Servicios
+            </h5>
+
+            <table class="products-table">
+                <thead>
+                <tr>
+                    <th style="width: 8%">#</th>
+                    <th style="width: 40%">Descripción</th>
+                    <th style="width: 15%" class="text-center">Cantidad</th>
+                    <th style="width: 18%" class="text-right">Precio Unit.</th>
+                    <th style="width: 19%" class="text-right">Total</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item, iterStat : ${productos}">
+                    <td class="text-center" th:text="${iterStat.count}">1</td>
+                    <td>
+                        <strong th:text="${item.producto?.nombre != null ? item.producto.nombre : 'Producto no disponible'}">Producto</strong>
+                        <div style="font-size: 0.9em; color: #6c757d;"
+                             th:if="${item.producto?.descripcion != null and !#strings.isEmpty(item.producto.descripcion)}"
+                             th:text="${item.producto.descripcion}">Descripción del producto</div>
+                    </td>
+                    <td class="text-center" th:text="${item.cantidad != null ? item.cantidad : 0}">2</td>
+                    <td class="text-right" th:text="'$' + ${#numbers.formatDecimal(item.producto?.valor != null ? item.producto.valor : 0, 1, 2)}">$2,000</td>
+                    <td class="text-right">
+                        <strong th:text="'$' + ${#numbers.formatDecimal(item.total != null ? item.total : 0, 1, 2)}">$4,000</strong>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <!-- Invoice Summary -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="info-section">
+                        <h6 class="info-title">Resumen de la Compra</h6>
+                        <div class="text-muted">
+                            <div><strong>Total de Items:</strong> <span th:text="${totalItems != null ? totalItems : 0}">5</span> unidades</div>
+                            <div><strong>Número de Productos:</strong> <span th:text="${productos != null ? productos.size() : 0}">3</span> productos diferentes</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="totals-section">
+                        <div class="total-row">
+                            <span>Subtotal:</span>
+                            <span th:text="'$' + ${#numbers.formatDecimal(subtotal != null ? subtotal : 0, 1, 2)}">$16,000</span>
+                        </div>
+                        <div class="total-row">
+                            <span>IVA (19%):</span>
+                            <span th:text="'$' + ${#numbers.formatDecimal(impuestos != null ? impuestos : 0, 1, 2)}">$3,040</span>
+                        </div>
+                        <div class="total-row final">
+                            <span>TOTAL A PAGAR:</span>
+                            <span th:text="'$' + ${#numbers.formatDecimal(totalConImpuestos != null ? totalConImpuestos : 0, 1, 2)}">$19,040</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Footer -->
+    <div class="invoice-footer">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="footer-section">
+                    <div class="footer-title">
+                        <i class="fas fa-handshake me-2"></i>Términos y Condiciones
+                    </div>
+                    <small>
+                        • Esta factura es válida por 30 días<br>
+                        • No se aceptan devoluciones sin autorización<br>
+                        • Conserve este comprobante para garantía
+                    </small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="footer-section">
+                    <div class="footer-title">
+                        <i class="fas fa-credit-card me-2"></i>Formas de Pago
+                    </div>
+                    <small>
+                        Efectivo • Tarjetas • Transferencias<br>
+                        Consulte disponibilidad de cuotas
+                    </small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="footer-section">
+                    <div class="footer-title">
+                        <i class="fas fa-phone me-2"></i>Contacto
+                    </div>
+                    <small th:text="${(empresaInfo?.telefono != null ? empresaInfo.telefono : '+57 (4) 123-4567') + ' - ' + (empresaInfo?.email != null ? empresaInfo.email : 'info@rockburger.com')}">
+                        +57 (4) 123-4567 - info@rockburger.com
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-3" style="border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px;">
+            <small>
+                <i class="fas fa-heart me-1"></i>
+                ¡Gracias por su compra!
+
+            </small>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Print functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+P or Cmd+P for print
+            if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+                e.preventDefault();
+                window.print();
+            }
+
+            // Escape key to close
+            if (e.key === 'Escape') {
+                closeWindow();
+            }
+        });
+
+        // Print event listeners
+        window.addEventListener('beforeprint', function() {
+            console.log('Preparando impresión...');
+        });
+
+        window.addEventListener('afterprint', function() {
+            console.log('Impresión completada');
+        });
+
+        // Print quality optimization
+        if (window.matchMedia) {
+            const mediaQueryList = window.matchMedia('print');
+            mediaQueryList.addEventListener('change', function(mql) {
+                if (mql.matches) {
+                    console.log('Iniciando modo de impresión');
+                }
+            });
+        }
+    });
+
+    // Enhanced print function with options
+    function printInvoice(options = {}) {
+        const defaultOptions = {
+            orientation: 'portrait',
+            paperSize: 'A4',
+            margins: 'default',
+            quality: 'high'
+        };
+
+        const printOptions = { ...defaultOptions, ...options };
+
+        // Apply print styles based on options
+        if (printOptions.orientation === 'landscape') {
+            document.body.style.setProperty('--print-orientation', 'landscape');
+        }
+
+        // Trigger print
+        window.print();
+    }
+
+    // Utility function to close window
+    function closeWindow() {
+        // Try to close the window
+        if (window.opener) {
+            window.close();
+        } else {
+            // If can't close, redirect back to invoice list
+            window.location.href = '/facturas/listar';
+        }
+    }
+</script>
+</body>
+</html>

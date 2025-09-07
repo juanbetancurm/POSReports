@@ -23,7 +23,7 @@ public class CustomUserDetailsService implements UserDetailsService {
 
 	@Override
 	public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-		// Find user by email (email is used as username)
+
 		Optional<Usuario> optionalUsuario = usuarioService.findByEmail(email);
 
 		if (optionalUsuario.isEmpty()) {

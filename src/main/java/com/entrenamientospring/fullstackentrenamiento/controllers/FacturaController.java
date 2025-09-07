@@ -365,12 +365,12 @@ public class FacturaController {
 
 			// Company information (you can make this configurable)
 			Map<String, String> empresaInfo = new HashMap<>();
-			empresaInfo.put("nombre", "Tu Empresa S.A.S");
+			empresaInfo.put("nombre", "Rock & Burger S.A.S");
 			empresaInfo.put("nit", "900.123.456-7");
 			empresaInfo.put("direccion", "Calle 123 #45-67, Medellín, Colombia");
 			empresaInfo.put("telefono", "+57 (4) 123-4567");
-			empresaInfo.put("email", "info@tuempresa.com");
-			empresaInfo.put("website", "www.tuempresa.com");
+			empresaInfo.put("email", "info@rockburger.com");
+			empresaInfo.put("website", "www.rockburger.com");
 
 			// Invoice summary calculations
 			int totalItems = productos.stream()

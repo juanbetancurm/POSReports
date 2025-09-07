@@ -410,7 +410,7 @@
                 </div>
             </div>
             <div class="col-md-6">
-                <h1 class="invoice-title" th:text="${empresaInfo?.nombre != null ? empresaInfo.nombre : 'Tu Empresa S.A.S'}">Rock & Burger S.A.S</h1>
+                <h1 class="invoice-title" th:text="${empresaInfo?.nombre != null ? empresaInfo.nombre : 'Rock & Burger S.A.S'}">Rock & Burger S.A.S</h1>
                 <div class="invoice-number" th:text="${numeroFactura != null ? numeroFactura : 'FAC-000001'}">FAC-000001</div>
             </div>
             <div class="col-md-3 text-end">
@@ -433,11 +433,11 @@
                         <i class="fas fa-building me-2"></i>Información de la Empresa
                     </h5>
                     <div>
-                        <strong th:text="${empresaInfo?.nombre != null ? empresaInfo.nombre : 'Tu Empresa S.A.S'}">Tu Empresa S.A.S</strong><br>
+                        <strong th:text="${empresaInfo?.nombre != null ? empresaInfo.nombre : 'Rock & Burger S.A.S'}">Rock & Burger S.A.S</strong><br>
                         <span th:text="'NIT: ' + ${empresaInfo?.nit != null ? empresaInfo.nit : '900.123.456-7'}">NIT: 900.123.456-7</span><br>
                         <span th:text="${empresaInfo?.direccion != null ? empresaInfo.direccion : 'Calle 123 #45-67, Medellín, Colombia'}">Calle 123 #45-67, Medellín, Colombia</span><br>
                         <span th:text="'Tel: ' + ${empresaInfo?.telefono != null ? empresaInfo.telefono : '+57 (4) 123-4567'}">Tel: +57 (4) 123-4567</span><br>
-                        <span th:text="${empresaInfo?.email != null ? empresaInfo.email : 'info@tuempresa.com'}">info@tuempresa.com</span>
+                        <span th:text="${empresaInfo?.email != null ? empresaInfo.email : 'info@rockburger.com'}">info@rockburger.com</span>
                     </div>
                 </div>
             </div>

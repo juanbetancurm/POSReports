@@ -66,19 +66,7 @@ public class SecurityConfig {
 		return http.build();
 	}
 
-	/*
-	@Bean
-	public UserDetailsService userDetailsService() {
-		// Create default admin user from application.properties values
-		UserDetails admin = User.builder()
-				.username("admin")
-				.password(passwordEncoder().encode("12345"))
-				.roles("ADMIN", "USER")
-				.build();
 
-		return new InMemoryUserDetailsManager(admin);
-	}
-	*/
 	@Bean
 	public PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
